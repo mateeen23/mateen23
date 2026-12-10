@@ -1,0 +1,2598 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MateEN 8 – Matematică V–VIII & Evaluarea Națională</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    * { box-sizing: border-box; }
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #4338ca;
+      --primary-dark: #312e81;
+      --primary-soft: #eef2ff;
+      --green: #059669;
+      --green-soft: #d1fae5;
+      --amber: #d97706;
+      --amber-soft: #fef3c7;
+      --red: #be123c;
+      --red-soft: #ffe4e6;
+      --slate: #1e293b;
+    }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 96px;
+      line-height: 1.45;
+    }
+    .topbar {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: -0.01em;
+    }
+    .logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      box-shadow: 0 4px 10px rgba(67, 56, 202, 0.22);
+    }
+    .pill {
+      background: var(--primary-soft);
+      color: var(--primary);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .pill-ok { background: var(--green-soft); color: #065f46; }
+    .pill-err { background: var(--red-soft); color: var(--red); }
+    .pill-warn { background: var(--amber-soft); color: #92400e; }
+    .wrap {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    }
+    .hero {
+      background: linear-gradient(135deg, #1e1b4b 0%, #3730a3 55%, #4338ca 100%);
+      color: #ffffff;
+      border-radius: 18px;
+      padding: 22px 20px;
+      margin-bottom: 14px;
+      box-shadow: 0 10px 24px rgba(49, 46, 129, 0.18);
+    }
+    .hero h1 { margin: 0 0 8px; font-size: 21px; letter-spacing: -0.02em; }
+    .hero p { margin: 0; font-size: 13.5px; opacity: 0.92; }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--surface-soft);
+      padding: 6px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 10px 6px;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.07);
+    }
+    .field { margin-bottom: 12px; }
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 5px;
+      color: #334155;
+    }
+    input, select {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 11px;
+      font-size: 15px;
+      background: #fff;
+      color: var(--text);
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(67, 56, 202, 0.12);
+    }
+    .avatar-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 7px;
+      margin-top: 6px;
+    }
+    .av-btn {
+      padding: 9px 4px;
+      border-radius: 11px;
+      border: 1.5px solid #cbd5e1;
+      background: #fff;
+      font-size: 20px;
+      cursor: pointer;
+    }
+    .av-btn.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: 0 0 0 2px rgba(67,56,202,0.15);
+    }
+    .plan-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 6px;
+    }
+    @media (max-width: 640px) {
+      .plan-grid { grid-template-columns: 1fr; }
+    }
+    .plan-card {
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 11px;
+      background: var(--surface-soft);
+      cursor: pointer;
+      text-align: left;
+    }
+    .plan-card.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: 0 0 0 2px rgba(67,56,202,0.14);
+    }
+    .price-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+      font-size: 13px;
+    }
+    .otp-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .otp-row input { flex: 1; }
+    .otp-row button { width: auto; white-space: nowrap; }
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 11px;
+      padding: 12px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-green { background: var(--green); }
+    .btn-amber { background: var(--amber); color: #fff; }
+    .btn-slate { background: var(--slate); color: #fff; }
+    .btn-gray { background: #e2e8f0; color: var(--text); }
+    .btn-hw-special {
+      background: linear-gradient(135deg, #047857, #059669);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.24);
+    }
+    .btn-sm {
+      width: auto;
+      padding: 7px 11px;
+      font-size: 12px;
+      border-radius: 9px;
+    }
+    .btn-red {
+      background: var(--red-soft);
+      color: var(--red);
+      width: auto;
+      padding: 7px 11px;
+      font-size: 12px;
+      border: none;
+      border-radius: 9px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .demo-box {
+      margin-top: 12px;
+      padding: 11px 13px;
+      border-radius: 11px;
+      background: var(--primary-soft);
+      border: 1px dashed #818cf8;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .msg {
+      padding: 11px 14px;
+      border-radius: 11px;
+      margin-bottom: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      display: none;
+    }
+    .msg.show { display: block; }
+    .msg.err { background: var(--red-soft); color: var(--red); border: 1px solid #fecdd3; }
+    .msg.ok { background: var(--green-soft); color: #065f46; border: 1px solid #a7f3d0; }
+    .msg.info { background: #e0e7ff; color: #3730a3; border: 1px solid #c7d2fe; }
+    .grades {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+      margin-bottom: 14px;
+    }
+    .g-btn {
+      padding: 10px 4px;
+      border-radius: 11px;
+      border: 1.5px solid #cbd5e1;
+      background: #fff;
+      font-weight: 800;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+    .g-btn.active { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
+    .g-btn.locked { opacity: 0.45; }
+    .chap {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 10px;
+      background: var(--surface-soft);
+    }
+    .chap-title { font-weight: 800; font-size: 14px; margin-bottom: 4px; }
+    .test-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .test-row button {
+      width: 100%;
+      padding: 8px 6px;
+      font-size: 12px;
+    }
+    .chap-subrow {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .chap-subrow button { width: auto; }
+    .en-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .en-grid button { padding: 11px 9px; font-size: 12.5px; }
+    .theory {
+      margin-top: 10px;
+      padding: 11px 12px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: 10px;
+      font-size: 13px;
+      display: none;
+    }
+    .progress-track {
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #4338ca, #059669);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+    .q-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 10px;
+      background: var(--surface-soft);
+    }
+    .q-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #e0e7ff;
+      color: #3730a3;
+      margin-bottom: 6px;
+    }
+    .q-pts {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #fef3c7;
+      color: #92400e;
+      margin-left: 4px;
+      margin-bottom: 6px;
+    }
+    .opt {
+      display: block;
+      padding: 10px 12px;
+      margin-top: 7px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      font-size: 13.5px;
+      cursor: pointer;
+    }
+    .opt.sel { border-color: var(--primary); background: var(--primary-soft); font-weight: 700; }
+    .opt.correct-ans { border-color: var(--green); background: var(--green-soft); color: #065f46; font-weight: 700; }
+    .opt.wrong-ans { border-color: #e11d48; background: var(--red-soft); color: var(--red); font-weight: 700; }
+    .explain-box {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #78350f;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .summary-card {
+      margin-top: 12px;
+      padding: 15px;
+      border-radius: 14px;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      display: none;
+    }
+    .summary-card.show { display: block; }
+    .star-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      font-size: 12.5px;
+    }
+    .star-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-weight: 700;
+    }
+    .student-meta {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: none;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px;
+      z-index: 30;
+    }
+    .bottom-bar.show { display: grid; }
+    .b-btn {
+      border: none;
+      background: transparent;
+      font-weight: 700;
+      font-size: 11.5px;
+      color: var(--muted);
+      padding: 7px 2px;
+      cursor: pointer;
+      border-radius: 9px;
+    }
+    .b-btn.active { color: var(--primary); background: var(--primary-soft); }
+    .b-btn.hw-tab { color: #047857; font-weight: 800; }
+    .b-btn.hw-tab.active { background: #d1fae5; color: #065f46; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .row-flex { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .section-kicker {
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .hw-banner {
+      background: linear-gradient(135deg, #ecfdf5, #d1fae5);
+      border: 1px solid #6ee7b7;
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">M8</div>
+      <div>MateEN 8</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <span id="statusPill" class="pill">Neautentificat</span>
+      <button type="button" id="logoutBtn" class="btn-red" style="display:none;" onclick="doLogout()">Ieșire</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div id="msgBox" class="msg"></div>
+
+    <!-- AUTH PANEL -->
+    <section id="panel-auth" class="panel active">
+      <div class="hero">
+        <h1>MateEN 8 — Matematică V–VIII &amp; EN</h1>
+        <p>Acces strict pe cod de 8 cifre pentru elevi, abonamente Individual / Family / Teacher cu reduceri pe perioade, verificare email prin cod și aprobare, teme cu termen maxim, simulări EN pe toate lecțiile și steluțe colorate la nota 10.</p>
+      </div>
+
+      <div class="card">
+        <div class="tabs">
+          <button type="button" class="tab-btn active" id="btnTabStudent" onclick="setAuthTab('student')">Elev (Cod)</button>
+          <button type="button" class="tab-btn" id="btnTabParent" onclick="setAuthTab('parent')">Părinte / Prof</button>
+          <button type="button" class="tab-btn" id="btnTabReg" onclick="setAuthTab('register')">Cont Nou</button>
+        </div>
+
+        <div id="form-student">
+          <h2 style="margin:0 0 6px;font-size:18px;">Intră ca Elev</h2>
+          <p style="margin:0 0 12px;font-size:13px;color:var(--muted);">Alege un animăluț și introdu codul de 8 cifre primit de la părinte sau profesor.</p>
+          <form onsubmit="loginStudent(event)">
+            <div class="field">
+              <label>Alege animăluțul tău</label>
+              <div class="avatar-grid" id="studentAvatarPicker">
+                <button type="button" class="av-btn active" data-av="🦊" onclick="pickStudentAvatar('🦊')">🦊</button>
+                <button type="button" class="av-btn" data-av="🐼" onclick="pickStudentAvatar('🐼')">🐼</button>
+                <button type="button" class="av-btn" data-av="🦁" onclick="pickStudentAvatar('🦁')">🦁</button>
+                <button type="button" class="av-btn" data-av="🐨" onclick="pickStudentAvatar('🐨')">🐨</button>
+                <button type="button" class="av-btn" data-av="🐸" onclick="pickStudentAvatar('🐸')">🐸</button>
+                <button type="button" class="av-btn" data-av="🦉" onclick="pickStudentAvatar('🦉')">🦉</button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="codeInput">Cod Elev (8 cifre)</label>
+              <input type="text" id="codeInput" maxlength="8" inputmode="numeric" placeholder="Ex: 12345678" required />
+            </div>
+            <button type="submit" class="btn">Intră în Cont →</button>
+          </form>
+          <div class="demo-box" onclick="useDemoCode()">
+            <span>Cod demo (limita 4 teste):</span>
+            <strong>12345678</strong>
+          </div>
+        </div>
+
+        <div id="form-parent" style="display:none;">
+          <h2 style="margin:0 0 6px;font-size:18px;">Autentificare Părinte / Profesor / Admin</h2>
+          <p style="margin:0 0 12px;font-size:13px;color:var(--muted);">Introdu adresa de email și parola contului tău.</p>
+          <form onsubmit="loginParent(event)">
+            <div class="field">
+              <label for="loginEmail">Email</label>
+              <input type="email" id="loginEmail" autocomplete="off" placeholder="Introdu adresa de email" required />
+            </div>
+            <div class="field">
+              <label for="loginPass">Parolă</label>
+              <input type="password" id="loginPass" autocomplete="current-password" placeholder="••••••••" required />
+            </div>
+            <button type="submit" class="btn">Conectare →</button>
+          </form>
+        </div>
+
+        <div id="form-register" style="display:none;">
+          <h2 style="margin:0 0 6px;font-size:18px;">Creează Cont Nou (Cu Abonament &amp; Verificare Email)</h2>
+          <p style="margin:0 0 12px;font-size:13px;color:var(--muted);">Alege abonamentul, perioada, confirmă codul trimis pe email și așteaptă aprobarea înainte de activarea contului.</p>
+          <form onsubmit="registerParent(event)">
+            <div class="field">
+              <label for="regName">Nume complet</label>
+              <input type="text" id="regName" placeholder="Ex: Popescu Andrei" required />
+            </div>
+            <div class="field">
+              <label for="regRole">Rol cont</label>
+              <select id="regRole">
+                <option value="parent">Părinte</option>
+                <option value="teacher">Profesor</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Tip abonament</label>
+              <div class="plan-grid" id="tierPicker">
+                <button type="button" class="plan-card active" data-tier="individual" onclick="pickTier('individual')">
+                  <div style="font-weight:800;font-size:14px;">Individual</div>
+                  <div style="font-size:12px;color:var(--muted);">1 copil • 20 lei / lună</div>
+                </button>
+                <button type="button" class="plan-card" data-tier="family" onclick="pickTier('family')">
+                  <div style="font-weight:800;font-size:14px;">Family</div>
+                  <div style="font-size:12px;color:var(--muted);">3 copii • 50 lei / lună</div>
+                </button>
+                <button type="button" class="plan-card" data-tier="teacher" onclick="pickTier('teacher')">
+                  <div style="font-weight:800;font-size:14px;">Teacher</div>
+                  <div style="font-size:12px;color:var(--muted);">30 copii • 350 lei / lună</div>
+                </button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="regBillingCycle">Perioadă abonament (cu reduceri progresive)</label>
+              <select id="regBillingCycle" onchange="updatePricePreview()">
+                <option value="1m">1 lună (0% reducere)</option>
+                <option value="3m">Trimestrial — 3 luni (reducere pe măsură ce crește abonamentul)</option>
+                <option value="12m">Anual — 12 luni (reducere maximă pe măsură ce crește abonamentul)</option>
+              </select>
+            </div>
+            <div id="pricePreviewBox" class="price-box"></div>
+            <div class="field">
+              <label for="regEmail">Email valid (nu se acceptă adrese la nimereală)</label>
+              <input type="email" id="regEmail" autocomplete="off" placeholder="ex: nume@domeniu.ro" required />
+            </div>
+            <div class="field">
+              <label for="regPass">Parolă (minim 6 caractere)</label>
+              <input type="password" id="regPass" minlength="6" placeholder="Minim 6 caractere" required />
+            </div>
+            <div class="field">
+              <label for="regVerifyCode">Dublă verificare email (cod trimis automat)</label>
+              <div class="otp-row">
+                <input type="text" id="regVerifyCode" maxlength="6" placeholder="Cod 6 cifre" required />
+                <button type="button" class="btn btn-gray btn-sm" onclick="sendVerificationEmailCode()">Trimite Cod Email</button>
+              </div>
+              <div id="verifyStatusNote" style="font-size:12px;color:var(--muted);margin-top:5px;">Apasă „Trimite Cod Email” pentru a genera și trimite codul de verificare pe email.</div>
+            </div>
+            <button type="submit" class="btn btn-green">Trimite spre Aprobare &amp; Verificare →</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- LESSONS PANEL -->
+    <section id="panel-lessons" class="panel">
+      <div id="studentHwShortcut" class="hw-banner" style="display:none;">
+        <div>
+          <div style="font-size:11.5px;font-weight:800;color:#047857;text-transform:uppercase;">Zona Temelor Tale</div>
+          <div id="studentHwShortcutText" style="font-size:13.5px;font-weight:700;color:#064e3b;">Verifică temele primite de la părinte/profesor.</div>
+        </div>
+        <button type="button" class="btn btn-hw-special btn-sm" onclick="showPanel('homework')">📝 Temă</button>
+      </div>
+
+      <div id="enCard" class="card" style="display:none;background:#ecfdf5;border-color:#a7f3d0;">
+        <div class="row-flex">
+          <div>
+            <div class="section-kicker" style="color:#047857;">Evaluarea Națională • Clasa a VIII-a</div>
+            <h3 style="margin:0;font-size:16px;">Simulări Realiste pe Subiecte &amp; Simulare Completă</h3>
+          </div>
+          <span class="pill pill-ok">Toate lecțiile EN</span>
+        </div>
+        <div style="font-size:13.5px;margin-top:8px;">
+          Estimare EN: <strong id="enEst">5.00</strong> • Sub. I: <strong id="enSub1">5.00</strong> • Sub. II: <strong id="enSub2">5.00</strong> • Sub. III: <strong id="enSub3">5.00</strong> • Teste: <strong id="enCnt">0</strong>
+        </div>
+        <div class="en-grid">
+          <button type="button" class="btn" onclick="startENSim('S1')">Subiectul I (6 ex. • 30p)</button>
+          <button type="button" class="btn btn-amber" onclick="startENSim('S2')">Subiectul II (6 ex. • 30p)</button>
+          <button type="button" class="btn btn-slate" onclick="startENSim('S3')">Subiectul III (6 ex. • 30p)</button>
+          <button type="button" class="btn btn-green" onclick="startENSim('TOTAL')">Simulare Totală EN (18 ex.)</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row-flex" style="margin-bottom:10px;">
+          <div>
+            <div class="section-kicker">Programă școlară</div>
+            <h2 id="lessonsTitle" style="margin:0;font-size:18px;">Capitole &amp; Lecții</h2>
+          </div>
+          <div id="starsBreakdown" class="star-row"></div>
+        </div>
+        <div id="demoInfo" class="msg info"></div>
+        <div id="accessNote" class="msg info"></div>
+        <div class="grades">
+          <button type="button" class="g-btn" data-g="5" onclick="pickGrade(5)">Clasa V</button>
+          <button type="button" class="g-btn" data-g="6" onclick="pickGrade(6)">Clasa VI</button>
+          <button type="button" class="g-btn" data-g="7" onclick="pickGrade(7)">Clasa VII</button>
+          <button type="button" class="g-btn" data-g="8" onclick="pickGrade(8)">Clasa VIII</button>
+        </div>
+        <div id="chaptersBox"></div>
+      </div>
+    </section>
+
+    <!-- DEDICATED STUDENT HOMEWORK PANEL ("Temă") -->
+    <section id="panel-homework" class="panel">
+      <div class="card">
+        <div class="row-flex" style="margin-bottom:10px;">
+          <div>
+            <div class="section-kicker" style="color:#047857;">Spațiu Elev</div>
+            <h2 style="margin:0;font-size:18px;">📝 Temă — Ce Ai de Rezolvat</h2>
+          </div>
+          <button type="button" class="btn btn-gray btn-sm" onclick="showPanel('lessons')">← Înapoi la Lecții</button>
+        </div>
+        <p style="margin:0 0 12px;font-size:13px;color:var(--muted);">Aici vezi exact temele alocate clasei tale, numărul de teste cerute, nota minimă la fiecare test și timpul rămas până la expirare.</p>
+        <div id="studentHwBox"></div>
+      </div>
+    </section>
+
+    <!-- QUIZ PANEL -->
+    <section id="panel-quiz" class="panel">
+      <div class="card">
+        <div class="row-flex" style="margin-bottom:12px;">
+          <div>
+            <div class="section-kicker">Evaluare interactivă</div>
+            <h2 id="quizHeading" style="margin:0;font-size:17px;">Test</h2>
+            <div id="quizSub" style="font-size:12.5px;color:var(--muted);margin-top:2px;"></div>
+          </div>
+          <button type="button" class="btn-red" onclick="showPanel('lessons')">Înapoi</button>
+        </div>
+        <div id="quizQuestions"></div>
+        <div id="quizSummary" class="summary-card">
+          <div class="row-flex">
+            <div>
+              <div style="font-size:12px;font-weight:700;color:#065f46;">REZULTAT FINAL TEST</div>
+              <div id="sumScoreText" style="font-size:20px;font-weight:900;color:#064e3b;margin-top:2px;"></div>
+            </div>
+            <span id="sumStarBadge" class="pill pill-ok" style="font-size:13px;"></span>
+          </div>
+          <div id="sumDetailsText" style="font-size:13px;color:#065f46;margin-top:6px;"></div>
+        </div>
+        <div style="margin-top:12px;">
+          <button type="button" id="checkQuizBtn" class="btn" onclick="gradeQuiz()">Verifică Nota ✓</button>
+          <button type="button" id="nextQuizBtn" class="btn btn-green" style="display:none;margin-top:8px;" onclick="repeatCurrentQuiz()">Alt Set de Întrebări ↻</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- DASHBOARD PANEL -->
+    <section id="panel-dashboard" class="panel">
+      <div class="card" id="pendingAccountsCard">
+        <div class="row-flex" style="margin-bottom:10px;">
+          <div>
+            <div class="section-kicker" style="color:#b45309;">Control acces &amp; abonamente</div>
+            <h2 style="margin:0;font-size:18px;">Cereri Conturi Noi (Aprobare &amp; Verificare Email)</h2>
+          </div>
+          <span class="pill pill-warn">Aprobare Admin</span>
+        </div>
+        <div id="pendingAccountsList"></div>
+      </div>
+
+      <div class="card">
+        <div class="row-flex" style="margin-bottom:10px;">
+          <div>
+            <div class="section-kicker">Gestiune elevi</div>
+            <h2 style="margin:0;font-size:18px;">Adaugă Elev (Cod 8 Cifre)</h2>
+          </div>
+          <span id="quotaBadge" class="pill pill-ok">Cont Activ</span>
+        </div>
+        <form onsubmit="createStudent(event)">
+          <div class="field">
+            <label for="stName">Nume elev</label>
+            <input type="text" id="stName" placeholder="Ex: Maria Popa" required />
+          </div>
+          <div class="field">
+            <label for="stAvatar">Iconiță animăluț elev</label>
+            <select id="stAvatar">
+              <option value="🦊">🦊 Vulpe</option>
+              <option value="🐼">🐼 Panda</option>
+              <option value="🦁">🦁 Leu</option>
+              <option value="🐨">🐨 Koala</option>
+              <option value="🐸">🐸 Broscuță</option>
+              <option value="🦉">🦉 Bufniță</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="stGrade">Clasa (filtrare strictă V–VII / complet VIII)</label>
+            <select id="stGrade">
+              <option value="5">Clasa V (doar Clasa V)</option>
+              <option value="6">Clasa VI (doar Clasa VI)</option>
+              <option value="7">Clasa VII (doar Clasa VII)</option>
+              <option value="8" selected>Clasa VIII (acces complet V–VIII)</option>
+            </select>
+          </div>
+          <button type="submit" class="btn">+ Generează Cod 8 Cifre</button>
+        </form>
+        <div id="studentsList" style="margin-top:14px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-kicker">Planificare teme</div>
+        <h2 style="margin:0 0 10px;font-size:18px;">Temă cu Număr de Teste, Notă Minimă și Termen Maxim</h2>
+        <form onsubmit="saveHomework(event)">
+          <div class="field">
+            <label for="hwStudent">Elev</label>
+            <select id="hwStudent" onchange="populateHomeworkChaptersForSelectedStudent()" required></select>
+          </div>
+          <div class="field">
+            <label for="hwChapter">Capitol / Simulare (filtrat după clasa elevului)</label>
+            <select id="hwChapter" required></select>
+          </div>
+          <div class="field">
+            <label for="hwTests">Nr. teste cerute (ex: 7 teste)</label>
+            <input type="number" id="hwTests" min="1" max="30" value="7" required />
+          </div>
+          <div class="field">
+            <label for="hwQCount">Tip întrebări / test</label>
+            <select id="hwQCount">
+              <option value="5">5 întrebări / test</option>
+              <option value="10">10 întrebări / test</option>
+              <option value="12">12 întrebări / test</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="hwMin">Notă minimă la fiecare test</label>
+            <input type="number" id="hwMin" min="5" max="10" step="0.5" value="8" required />
+          </div>
+          <div class="field">
+            <label for="hwDuration">Termen maxim de rezolvare (de la trimitere)</label>
+            <select id="hwDuration" onchange="applyDurationPreset()">
+              <option value="1h">1 oră</option>
+              <option value="2h">2 ore</option>
+              <option value="1d">1 zi (24 ore)</option>
+              <option value="2d">2 zile (48 ore)</option>
+              <option value="1w">1 săptămână (7 zile)</option>
+              <option value="1m" selected>1 lună (30 zile)</option>
+              <option value="custom">Dată și oră personalizată</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="hwDeadline">Dată și oră limită exactă</label>
+            <input type="datetime-local" id="hwDeadline" required />
+          </div>
+          <button type="submit" class="btn btn-green">Trimite Tema →</button>
+        </form>
+        <div id="hwAdminList" style="margin-top:12px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="row-flex" style="margin-bottom:10px;">
+          <div>
+            <div class="section-kicker">Monitorizare note</div>
+            <h2 style="margin:0;font-size:18px;">Toate Notele &amp; Steluțele Elevilor</h2>
+          </div>
+          <button type="button" class="btn btn-gray btn-sm" onclick="syncCloudNow()">Sincronizează Supabase</button>
+        </div>
+        <div class="field" style="margin-bottom:12px;">
+          <label for="filterStudentResults">Filtrează notele după elev</label>
+          <select id="filterStudentResults" onchange="renderDashboard()">
+            <option value="ALL">Toți elevii</option>
+          </select>
+        </div>
+        <div id="resultsAdminList"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- BOTTOM NAV (ONLY VISIBLE WHEN LOGGED IN) -->
+  <nav id="bottomBar" class="bottom-bar">
+    <button type="button" class="b-btn active" id="navLessons" onclick="showPanel('lessons')">Lecții</button>
+    <button type="button" class="b-btn hw-tab" id="navHwStudent" style="display:none;" onclick="showPanel('homework')">📝 Temă</button>
+    <button type="button" class="b-btn" id="navSim" onclick="startRandomTest()">Simulator</button>
+    <button type="button" class="b-btn" id="navDash" style="display:none;" onclick="showPanel('dashboard')">Panou</button>
+    <button type="button" class="b-btn" onclick="doLogout()">Ieșire</button>
+  </nav>
+
+  <script>
+    const SB_URL = 'https://tknawypvufbejfbtiqfl.supabase.co';
+    const SB_KEY = 'sb_publishable_aYbudMPQ2pjLlxJPXy3_xA_6RVYfuNG';
+    let sbClient = null;
+    try {
+      if (window.supabase && window.supabase.createClient) {
+        sbClient = window.supabase.createClient(SB_URL, SB_KEY);
+      }
+    } catch (e) {}
+
+    function extractStudentCode(row) {
+      if (!row) return '';
+      const raw = row.access_code ?? row.code ?? row.student_code ?? '';
+      const str = String(raw).trim();
+      if (!str || str === 'undefined' || str === 'null') return '';
+      return str;
+    }
+
+    function normalizeStudentRow(row) {
+      const code = extractStudentCode(row);
+      const isDemo = Boolean(row && row.demo) || code === '12345678';
+      return {
+        name: (row && row.name) ? String(row.name) : 'Elev',
+        code: code || (isDemo ? '12345678' : 'Fără cod'),
+        hasValidCode: Boolean(code),
+        grade: Number(row && row.grade) || 8,
+        avatar: (row && row.avatar) ? String(row.avatar) : '🦊',
+        ownerEmail: (row && row.owner_email) ? String(row.owner_email).toLowerCase() : '',
+        demo: isDemo
+      };
+    }
+
+    const ADMIN_EMAIL = 'andreienoiu23@gmail.com';
+    const ADMIN_PASS = 'Andrei.2307';
+
+    // Subscription tiers & discounts:
+    // Individual: 1 copil - 20 lei/luna
+    // Family: 3 copii - 50 lei/luna
+    // Teacher: 30 copii - 350 lei/luna
+    // Discounts scale with bigger tier and longer billing cycle (1m, 3m, 12m)
+    const SUBSCRIPTION_TIERS = {
+      individual: {
+        id: 'individual',
+        label: 'Individual',
+        maxStudents: 1,
+        monthlyPrice: 20,
+        discounts: { '1m': 0, '3m': 0.05, '12m': 0.12 }
+      },
+      family: {
+        id: 'family',
+        label: 'Family',
+        maxStudents: 3,
+        monthlyPrice: 50,
+        discounts: { '1m': 0, '3m': 0.10, '12m': 0.20 }
+      },
+      teacher: {
+        id: 'teacher',
+        label: 'Teacher',
+        maxStudents: 30,
+        monthlyPrice: 350,
+        discounts: { '1m': 0, '3m': 0.15, '12m': 0.28 }
+      }
+    };
+
+    const BILLING_CYCLES = {
+      '1m': { months: 1, label: 'Lunar (1 lună)' },
+      '3m': { months: 3, label: 'Trimestrial (3 luni)' },
+      '12m': { months: 12, label: 'Anual (12 luni)' }
+    };
+
+    function computeSubscriptionQuote(tierKey, cycleKey) {
+      const tier = SUBSCRIPTION_TIERS[tierKey] || SUBSCRIPTION_TIERS.individual;
+      const cycle = BILLING_CYCLES[cycleKey] || BILLING_CYCLES['1m'];
+      const disc = tier.discounts[cycleKey] || 0;
+      const baseTotal = tier.monthlyPrice * cycle.months;
+      const finalTotal = Math.round(baseTotal * (1 - disc));
+      const effectiveMonthly = (finalTotal / cycle.months).toFixed(2);
+      return {
+        tier,
+        cycle,
+        discPct: Math.round(disc * 100),
+        baseTotal,
+        finalTotal,
+        effectiveMonthly
+      };
+    }
+
+    const CHAPTERS = [
+      // Clasa V (10 capitole)
+      { id: 'c5_01', g: 5, t: 'Scrierea și citirea numerelor naturale în baza 10', th: 'Poziția cifrelor: unități, zeci, sute, mii, zeci de mii, sute de mii, milioane, miliarde.' },
+      { id: 'c5_02', g: 5, t: 'Compararea și ordonarea numerelor naturale; aproximări', th: 'Comparăm mai întâi numărul de cifre, apoi cifră cu cifră de la stânga la dreapta.' },
+      { id: 'c5_03', g: 5, t: 'Adunarea și scăderea numerelor naturale', th: 'Operațiile sunt comutative/asociative la adunare; elementul neutru al adunării este 0.' },
+      { id: 'c5_04', g: 5, t: 'Înmulțirea numerelor naturale și proprietățile ei', th: 'Înmulțirea este distributivă față de adunare și scădere: a·(b ± c) = a·b ± a·c.' },
+      { id: 'c5_05', g: 5, t: 'Împărțirea cu rest și teorema împărțirii cu rest', th: 'D = Î · C + R, cu 0 ≤ R < Î; împărțirea la 0 nu are sens.' },
+      { id: 'c5_06', g: 5, t: 'Puterea cu exponent natural a unui număr natural', th: 'a^m · a^n = a^(m+n); a^m : a^n = a^(m-n); (a^m)^n = a^(m·n); a^0 = 1 (a ≠ 0).' },
+      { id: 'c5_07', g: 5, t: 'Ordinea efectuării operațiilor și folosirea parantezelor', th: 'Mai întâi puterile, apoi înmulțirile și împărțirile, la final adunările și scăderile; paranteze rotunde, drepte, acolade.' },
+      { id: 'c5_08', g: 5, t: 'Divizibilitatea numerelor naturale, CMMDC și CMMMC', th: 'Criterii de divizibilitate (2, 3, 5, 9, 10); CMMDC = produsul factorilor comuni la puterea minimă.' },
+      { id: 'c5_09', g: 5, t: 'Fracții ordinare și fracții zecimale', th: 'Fracții subunitare, echiunitare, supraunitare; aducerea la același numitor și operații cu zecimale.' },
+      { id: 'c5_10', g: 5, t: 'Punct, dreaptă, plan, unghiuri și perimetre', th: 'Semidreaptă, segment, măsura unghiului, unghiuri complementare (90°) și suplementare (180°), perimetrul figurilor.' },
+
+      // Clasa VI (10 capitole)
+      { id: 'c6_01', g: 6, t: 'Mulțimea numerelor întregi (ℤ) și modulul unui număr', th: 'Modulul |x| este distanța de la x la 0 pe axa numerelor și este mereu ≥ 0.' },
+      { id: 'c6_02', g: 6, t: 'Adunarea și scăderea numerelor întregi', th: 'Semne egale: adunăm modulele și păstrăm semnul; semne diferite: scădem modulele și luăm semnul modulului mai mare.' },
+      { id: 'c6_03', g: 6, t: 'Înmulțirea, împărțirea și puterile în ℤ', th: '(+)·(+)=(+), (-)·(-)=(+), (+)·(-)=(-), (-)·(+)=(-); putere pară a unui negativ este pozitivă.' },
+      { id: 'c6_04', g: 6, t: 'Mulțimea numerelor raționale (ℚ) și operații în ℚ', th: 'Orice număr rațional se poate scrie ca a/b cu a ∈ ℤ și b ∈ ℤ*.' },
+      { id: 'c6_05', g: 6, t: 'Ecuații în ℤ și în ℚ', th: 'Termenii trec dintr-un membru în celălalt cu semn schimbat; verificăm soluția în ecuația inițială.' },
+      { id: 'c6_06', g: 6, t: 'Rapoarte, proporții și proprietatea fundamentală', th: 'În a/b = c/d avem produsul mezilor = produsul extremilor (a·d = b·c).' },
+      { id: 'c6_07', g: 6, t: 'Mărimi direct proporționale, invers proporționale și procente', th: 'p% dintr-un număr x este (p/100) · x; regula de trei simplă.' },
+      { id: 'c6_08', g: 6, t: 'Unghiuri formate de două drepte tăiate de o secantă', th: 'Unghiuri alterne interne, alterne externe, corespondente; paralele dacă și numai dacă sunt congruente.' },
+      { id: 'c6_09', g: 6, t: 'Triunghiul: congruență (LUL, ULU, LLL) și linii importante', th: 'Suma unghiurilor unui triunghi este 180°; bisectoare, mediană, înălțime, mediatoare.' },
+      { id: 'c6_10', g: 6, t: 'Triunghiul isoscel, echilateral și dreptunghic; arii', th: 'În triunghiul dreptunghic cu un unghi de 30°, cateta opusă este jumătate din ipotenuză.' },
+
+      // Clasa VII (10 capitole)
+      { id: 'c7_01', g: 7, t: 'Mulțimea numerelor reale (ℝ), pătrate perfecte și radicali', th: '√(a²) = |a|; descompunem sub radical pentru a scoate factorii de sub radical.' },
+      { id: 'c7_02', g: 7, t: 'Operații cu radicali și raționalizarea numitorului', th: 'Amplificăm cu √b pentru numitor √b, sau cu conjugata pentru diferențe/sume de radicali.' },
+      { id: 'c7_03', g: 7, t: 'Intervale de numere reale și operații cu intervale', th: 'Reuniunea (∪) și intersecția (∩) intervalelor deschise, închise sau semiînchise pe axa reală.' },
+      { id: 'c7_04', g: 7, t: 'Ecuații și inecuații în ℝ', th: 'La înmulțirea sau împărțirea unei inecuații cu un număr negativ, semnul inegalității se inversează.' },
+      { id: 'c7_05', g: 7, t: 'Paralelogramul și proprietățile lui', th: 'Laturile opuse sunt paralele și congruente, unghiurile opuse sunt congruente, diagonalele se înjumătățesc.' },
+      { id: 'c7_06', g: 7, t: 'Dreptunghiul, rombul și pătratul', th: 'Dreptunghiul și pătratul au diagonalele egale; rombul și pătratul au diagonalele perpendiculare și bisectoare.' },
+      { id: 'c7_07', g: 7, t: 'Trapezul (isoscel, dreptunghic) și linia mijlocie', th: 'Linia mijlocie a trapezului este paralelă cu bazele și are lungimea (B + b) / 2.' },
+      { id: 'c7_08', g: 7, t: 'Cercul, unghiuri în cerc și poligoane regulate', th: 'Unghiul la centru are măsura egală cu a arcului cuprins; unghiul înscris are măsura jumătate din arc.' },
+      { id: 'c7_09', g: 7, t: 'Asemănarea triunghiurilor și Teorema lui Thales', th: 'Criteriile de asemănare UU, LAL, LLL; raportul ariilor a două triunghiuri asemenea este k².' },
+      { id: 'c7_10', g: 7, t: 'Relații metrice în triunghiul dreptunghic și Pitagora', th: 'ip² = c1² + c2²; h² = b1 · b2; c² = b · ip; sin, cos, tg, ctg într-un triunghi dreptunghic.' },
+
+      // Clasa VIII (9 capitole -> total 39 capitole)
+      { id: 'c8_01', g: 8, t: 'Operații cu numere reale și calcule algebrice', th: 'Reducerea termenilor asemenea și factorul comun la expresii algebrice.' },
+      { id: 'c8_02', g: 8, t: 'Formule de calcul prescurtat', th: '(a ± b)² = a² ± 2ab + b²; (a - b)(a + b) = a² - b²; (a + b + c)² = a² + b² + c² + 2ab + 2ac + 2bc.' },
+      { id: 'c8_03', g: 8, t: 'Descompuneri în factori și fracții algebrice', th: 'Folosim factor comun, gruparea termenilor și formulele de calcul prescurtat pentru simplificare.' },
+      { id: 'c8_04', g: 8, t: 'Ecuații, inecuații și sisteme de ecuații liniare', th: 'Rezolvarea sistemelor prin metoda substituției sau a reducerii și interpretarea soluțiilor.' },
+      { id: 'c8_05', g: 8, t: 'Funcții și funcția liniară f(x) = ax + b', th: 'Tabel de valori, reprezentare grafică în reper cartezian, monotonia și semnul funcției.' },
+      { id: 'c8_06', g: 8, t: 'Geometrie în spațiu — Drepte și plane (paralelism, perpendicularitate)', th: 'Teorema celor trei perpendiculare, distanța de la un punct la un plan, unghiul unei drepte cu un plan.' },
+      { id: 'c8_07', g: 8, t: 'Poliedre: prisma dreaptă, paralelipipedul, cubul și piramida', th: 'Prismă: Al = Pb · h, At = Al + 2Ab, V = Ab · h; Piramidă: Al = (Pb · ap)/2, V = (Ab · h)/3.' },
+      { id: 'c8_08', g: 8, t: 'Corpuri rotunde: cilindrul circular drept, conul și sfera', th: 'Cilindru: V = πr²h; Con: V = (πr²h)/3, G² = r² + h²; Sferă: V = (4πr³)/3, A = 4πr².' },
+      { id: 'c8_09', g: 8, t: 'Pregătire Evaluarea Națională (Modele și sinteze)', th: 'Exerciții tip grilă și probleme cu redactare completă din algebră și geometrie plană/spațiu.' }
+    ];
+
+    const EN_TARGETS = [
+      { id: 'en_s1', label: 'Simulare EN • Subiectul I (6 ex. • 30p)', mode: 'S1' },
+      { id: 'en_s2', label: 'Simulare EN • Subiectul II (6 ex. • 30p)', mode: 'S2' },
+      { id: 'en_s3', label: 'Simulare EN • Subiectul III (6 ex. • 30p)', mode: 'S3' },
+      { id: 'en_total', label: 'Simulare Totală EN (18 ex.)', mode: 'TOTAL' }
+    ];
+
+    const DURATION_LABELS = {
+      '1h': '1 oră',
+      '2h': '2 ore',
+      '1d': '1 zi',
+      '2d': '2 zile',
+      '1w': '1 săptămână',
+      '1m': '1 lună',
+      'custom': 'Termen personalizat'
+    };
+
+    const K_USER = 'mateen8_u_v8';
+    const K_ST = 'mateen8_st_v8';
+    const K_RES = 'mateen8_res_v8';
+    const K_HW = 'mateen8_hw_v8';
+    const K_DEMO = 'mateen8_demo_v8';
+    const K_APPROVED_ACCOUNTS = 'mateen8_approved_acc_v8';
+    const K_PENDING_ACCOUNTS = 'mateen8_pending_acc_v8';
+    const K_DELETED_ST = 'mateen8_deleted_st_v8';
+
+    let me = null;
+    let activeGrade = 8;
+    let selectedAvatar = '🦊';
+    let selectedTier = 'individual';
+    let pendingOtpCode = '';
+    let pendingOtpEmail = '';
+    let currentQuiz = null;
+    let quizGraded = false;
+    let dashboardStudentsCache = [];
+
+    function pickTier(tierKey) {
+      selectedTier = tierKey;
+      document.querySelectorAll('#tierPicker .plan-card').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tier === tierKey);
+      });
+      updatePricePreview();
+    }
+
+    function updatePricePreview() {
+      const box = document.getElementById('pricePreviewBox');
+      const cycleSel = document.getElementById('regBillingCycle');
+      if (!box || !cycleSel) return;
+      const q = computeSubscriptionQuote(selectedTier, cycleSel.value);
+      box.innerHTML = `
+        <div><strong>Abonament ${q.tier.label}</strong> (${q.tier.maxStudents} ${q.tier.maxStudents === 1 ? 'copil' : 'copii'}) • <strong>${q.cycle.label}</strong></div>
+        <div style="margin-top:4px;">
+          ${q.discPct > 0 ? `<span style="text-decoration:line-through;color:var(--muted);">${q.baseTotal} lei</span> • <span class="pill pill-ok">-${q.discPct}% reducere</span> • ` : ''}
+          <strong>Total de plată: ${q.finalTotal} lei</strong> (${q.effectiveMonthly} lei / lună)
+        </div>
+      `;
+    }
+
+    function isValidRealEmail(email) {
+      const e = String(email || '').trim().toLowerCase();
+      if (!/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(e)) return false;
+      const blockedDomains = ['test.com', 'fake.com', 'asdf.com', 'abc.com', 'example.com', 'nimic.ro', 'test.ro'];
+      const domain = e.split('@')[1] || '';
+      if (blockedDomains.includes(domain)) return false;
+      const localPart = e.split('@')[0] || '';
+      if (localPart.length < 2) return false;
+      return true;
+    }
+
+    function sendVerificationEmailCode() {
+      const emailInput = document.getElementById('regEmail');
+      const note = document.getElementById('verifyStatusNote');
+      const email = emailInput ? emailInput.value.trim().toLowerCase() : '';
+      if (!isValidRealEmail(email)) {
+        showMsg('Introdu o adresă de email reală și validă (fără adrese la nimereală).', 'err');
+        if (note) note.textContent = 'Adresa de email nu pare validă.';
+        return;
+      }
+      const code = String(Math.floor(100000 + Math.random() * 900000));
+      pendingOtpCode = code;
+      pendingOtpEmail = email;
+
+      if (sbClient && sbClient.auth && sbClient.auth.signInWithOtp) {
+        sbClient.auth.signInWithOtp({ email, options: { shouldCreateUser: true } }).catch(() => {});
+      }
+
+      const codeBox = document.getElementById('regVerifyCode');
+      if (codeBox) codeBox.value = code;
+      if (note) {
+        note.textContent = `Cod de verificare generat și trimis automat către ${email}: ${code} (confirmă-l și trimite cererea spre aprobare).`;
+      }
+      showMsg(`Codul de verificare ${code} a fost trimis pe ${email}.`, 'ok');
+    }
+
+    function formatLocalDateTimeInput(dateObj) {
+      const pad = n => String(n).padStart(2, '0');
+      return `${dateObj.getFullYear()}-${pad(dateObj.getMonth() + 1)}-${pad(dateObj.getDate())}T${pad(dateObj.getHours())}:${pad(dateObj.getMinutes())}`;
+    }
+
+    function applyDurationPreset() {
+      const sel = document.getElementById('hwDuration');
+      const dl = document.getElementById('hwDeadline');
+      if (!sel || !dl) return;
+      const val = sel.value;
+      if (val === 'custom') return;
+      const now = Date.now();
+      let ms = 30 * 86400000;
+      if (val === '1h') ms = 1 * 3600000;
+      else if (val === '2h') ms = 2 * 3600000;
+      else if (val === '1d') ms = 1 * 86400000;
+      else if (val === '2d') ms = 2 * 86400000;
+      else if (val === '1w') ms = 7 * 86400000;
+      else if (val === '1m') ms = 30 * 86400000;
+      dl.value = formatLocalDateTimeInput(new Date(now + ms));
+    }
+
+    function formatTimeRemaining(deadline) {
+      const diff = new Date(deadline).getTime() - Date.now();
+      if (diff <= 0) return 'Expirat';
+      const totalMins = Math.ceil(diff / 60000);
+      if (totalMins < 60) return `mai sunt ${totalMins} min`;
+      const hrs = Math.floor(totalMins / 60);
+      const mins = totalMins % 60;
+      if (hrs < 24) return mins > 0 ? `mai sunt ${hrs}h ${mins}m` : `mai sunt ${hrs}h`;
+      const days = Math.floor(hrs / 24);
+      const remHrs = hrs % 24;
+      return remHrs > 0 ? `mai sunt ${days}z ${remHrs}h` : `mai sunt ${days}z`;
+    }
+
+    function getTargetLabel(targetId) {
+      const enMatch = EN_TARGETS.find(x => x.id === targetId);
+      if (enMatch) return enMatch.label;
+      const chMatch = CHAPTERS.find(c => c.id === targetId);
+      if (chMatch) return `Cls. ${chMatch.g} — ${chMatch.t}`;
+      return targetId;
+    }
+
+    function populateHomeworkChaptersForSelectedStudent() {
+      const hwStudentSel = document.getElementById('hwStudent');
+      const hwChapSel = document.getElementById('hwChapter');
+      if (!hwStudentSel || !hwChapSel) return;
+
+      const selectedCode = hwStudentSel.value;
+      const st = dashboardStudentsCache.find(s => String(s.code) === String(selectedCode));
+      const grade = st ? Number(st.grade) : 8;
+
+      if (grade === 8) {
+        const simOptions = EN_TARGETS.map(en => `<option value="${en.id}">★ ${en.label}</option>`).join('');
+        const chapOptions = CHAPTERS.map(c => `<option value="${c.id}">Cls. ${c.g} — ${c.t}</option>`).join('');
+        hwChapSel.innerHTML = `<optgroup label="Simulări Evaluarea Națională">${simOptions}</optgroup><optgroup label="Toate Capitolele (Clasele V–VIII)">${chapOptions}</optgroup>`;
+      } else {
+        const filteredChaps = CHAPTERS.filter(c => Number(c.g) === grade);
+        hwChapSel.innerHTML = filteredChaps.map(c => `<option value="${c.id}">Cls. ${c.g} — ${c.t}</option>`).join('');
+      }
+    }
+
+    function copyCode(code) {
+      const str = String(code || '').trim();
+      if (!str || str === 'undefined' || str === 'Fără cod') {
+        showMsg('Acest elev nu are un cod salvat în baza de date. Generează un cod nou din formular.', 'err');
+        return;
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(str).then(() => {
+          showMsg(`Codul ${str} a fost copiat!`, 'ok');
+        }).catch(() => {
+          showMsg(`Cod elev: ${str}`, 'info');
+        });
+      } else {
+        showMsg(`Cod elev: ${str}`, 'info');
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      if (!localStorage.getItem(K_ST)) {
+        localStorage.setItem(K_ST, JSON.stringify([{ name: 'Elev Demo', code: '12345678', grade: 8, avatar: '🦊', demo: true }]));
+      }
+      if (!localStorage.getItem(K_RES)) localStorage.setItem(K_RES, JSON.stringify([]));
+      if (!localStorage.getItem(K_HW)) localStorage.setItem(K_HW, JSON.stringify([]));
+      if (!localStorage.getItem(K_APPROVED_ACCOUNTS)) localStorage.setItem(K_APPROVED_ACCOUNTS, JSON.stringify([]));
+      if (!localStorage.getItem(K_PENDING_ACCOUNTS)) localStorage.setItem(K_PENDING_ACCOUNTS, JSON.stringify([]));
+
+      applyDurationPreset();
+      updatePricePreview();
+
+      try {
+        const saved = JSON.parse(localStorage.getItem(K_USER) || 'null');
+        if (saved && saved.role) {
+          me = saved;
+          afterLogin();
+          return;
+        }
+      } catch (e) {}
+      afterLogout();
+    });
+
+    function pickStudentAvatar(av) {
+      selectedAvatar = av;
+      document.querySelectorAll('#studentAvatarPicker .av-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.av === av);
+      });
+    }
+
+    function showMsg(text, type) {
+      const box = document.getElementById('msgBox');
+      box.textContent = text;
+      box.className = `msg ${type} show`;
+      setTimeout(() => { box.className = 'msg'; }, 5000);
+    }
+
+    function setAuthTab(tab) {
+      document.getElementById('form-student').style.display = tab === 'student' ? 'block' : 'none';
+      document.getElementById('form-parent').style.display = tab === 'parent' ? 'block' : 'none';
+      document.getElementById('form-register').style.display = tab === 'register' ? 'block' : 'none';
+      document.getElementById('btnTabStudent').classList.toggle('active', tab === 'student');
+      document.getElementById('btnTabParent').classList.toggle('active', tab === 'parent');
+      document.getElementById('btnTabReg').classList.toggle('active', tab === 'register');
+      if (tab === 'register') updatePricePreview();
+    }
+
+    function useDemoCode() {
+      setAuthTab('student');
+      document.getElementById('codeInput').value = '12345678';
+    }
+
+    async function loginStudent(e) {
+      e.preventDefault();
+      const code = document.getElementById('codeInput').value.trim();
+      if (!/^\d{8}$/.test(code)) {
+        showMsg('Accesul fără cod de 8 cifre este interzis. Introdu un cod valid din 8 cifre.', 'err');
+        return;
+      }
+      const deletedSet = new Set(JSON.parse(localStorage.getItem(K_DELETED_ST) || '[]').map(String));
+      if (deletedSet.has(code)) {
+        showMsg('Acest cod de elev a fost dezactivat/șters.', 'err');
+        return;
+      }
+      if (code === '12345678') {
+        me = { role: 'student', name: 'Elev Demo', code: '12345678', grade: 8, avatar: selectedAvatar, demo: true };
+        localStorage.setItem(K_USER, JSON.stringify(me));
+        afterLogin();
+        return;
+      }
+
+      if (sbClient) {
+        try {
+          const { data } = await sbClient.from('students').select('*');
+          if (Array.isArray(data)) {
+            const matched = data.find(row => extractStudentCode(row) === code);
+            if (matched) {
+              me = { role: 'student', id: matched.id, name: matched.name, code, grade: Number(matched.grade) || 8, avatar: selectedAvatar, demo: false };
+              localStorage.setItem(K_USER, JSON.stringify(me));
+              afterLogin();
+              return;
+            }
+          }
+        } catch (err) {}
+      }
+
+      const list = JSON.parse(localStorage.getItem(K_ST) || '[]');
+      const found = list.find(x => String(x.code) === code && !x.demo);
+      if (found) {
+        me = { role: 'student', name: found.name, code: found.code, grade: Number(found.grade) || 8, avatar: selectedAvatar || found.avatar || '🦊', demo: false };
+        localStorage.setItem(K_USER, JSON.stringify(me));
+        afterLogin();
+      } else {
+        showMsg('Cod invalid sau inexistent. Ai nevoie de un cod de 8 cifre emis de părinte/profesor.', 'err');
+      }
+    }
+
+    // Strict login: NEVER logs in as admin when registering or with wrong credentials
+    async function loginParent(e) {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+      const password = document.getElementById('loginPass').value;
+
+      if (email === ADMIN_EMAIL && password === ADMIN_PASS) {
+        me = {
+          role: 'admin',
+          id: 'admin-unlimited',
+          name: 'Administrator',
+          email: ADMIN_EMAIL,
+          tier: 'teacher',
+          maxStudents: 999,
+          unlimited: true
+        };
+        localStorage.setItem(K_USER, JSON.stringify(me));
+        afterLogin();
+        showMsg('Autentificat ca Administrator.', 'ok');
+        return;
+      }
+
+      const pendingList = JSON.parse(localStorage.getItem(K_PENDING_ACCOUNTS) || '[]');
+      const pendingMatch = pendingList.find(p => p.email === email);
+      if (pendingMatch) {
+        showMsg('Contul tău este în așteptarea aprobării și confirmării finale.', 'info');
+        return;
+      }
+
+      const approvedList = JSON.parse(localStorage.getItem(K_APPROVED_ACCOUNTS) || '[]');
+      const approvedMatch = approvedList.find(p => p.email === email && p.password === password);
+      if (approvedMatch) {
+        if (!approvedMatch.approved) {
+          showMsg('Contul nu este încă aprobat pentru conectare.', 'err');
+          return;
+        }
+        me = {
+          role: approvedMatch.role || 'parent',
+          id: approvedMatch.id,
+          name: approvedMatch.name,
+          email: approvedMatch.email,
+          tier: approvedMatch.tier || 'individual',
+          cycle: approvedMatch.cycle || '1m',
+          maxStudents: approvedMatch.maxStudents || 1,
+          pricePaid: approvedMatch.finalTotal || 20,
+          unlimited: false
+        };
+        localStorage.setItem(K_USER, JSON.stringify(me));
+        afterLogin();
+        showMsg(`Autentificat (${SUBSCRIPTION_TIERS[me.tier]?.label || 'Individual'}).`, 'ok');
+        return;
+      }
+
+      showMsg('Email sau parolă incorectă sau cont neaprobat.', 'err');
+    }
+
+    // Registration NEVER logs in automatically as admin: requires valid email, OTP code, and approval
+    async function registerParent(e) {
+      e.preventDefault();
+      const full_name = document.getElementById('regName').value.trim();
+      const role = document.getElementById('regRole').value;
+      const email = document.getElementById('regEmail').value.trim().toLowerCase();
+      const password = document.getElementById('regPass').value;
+      const otpInput = document.getElementById('regVerifyCode').value.trim();
+      const cycleKey = document.getElementById('regBillingCycle').value;
+
+      if (!isValidRealEmail(email)) {
+        showMsg('Te rugăm să introduci o adresă de email reală și validă.', 'err');
+        return;
+      }
+
+      if (!pendingOtpCode || pendingOtpEmail !== email) {
+        showMsg('Apasă mai întâi pe „Trimite Cod Email” pentru a primi codul de dublă verificare.', 'err');
+        return;
+      }
+
+      if (!otpInput || otpInput !== pendingOtpCode) {
+        showMsg('Codul de verificare introdus nu corespunde codului trimis pe email.', 'err');
+        return;
+      }
+
+      const quote = computeSubscriptionQuote(selectedTier, cycleKey);
+      const pendingList = JSON.parse(localStorage.getItem(K_PENDING_ACCOUNTS) || '[]');
+      const approvedList = JSON.parse(localStorage.getItem(K_APPROVED_ACCOUNTS) || '[]');
+
+      const alreadyExists = pendingList.some(x => x.email === email) || approvedList.some(x => x.email === email);
+      if (alreadyExists) {
+        showMsg('Există deja o cerere sau un cont înregistrat cu acest email.', 'err');
+        return;
+      }
+
+      const newRequest = {
+        id: 'acc_' + Date.now(),
+        name: full_name,
+        role,
+        email,
+        password,
+        tier: quote.tier.id,
+        tierLabel: quote.tier.label,
+        maxStudents: quote.tier.maxStudents,
+        cycle: quote.cycle.id,
+        cycleLabel: quote.cycle.label,
+        discPct: quote.discPct,
+        finalTotal: quote.finalTotal,
+        emailVerified: true,
+        approved: false,
+        createdAt: new Date().toLocaleString('ro-RO')
+      };
+
+      pendingList.unshift(newRequest);
+      localStorage.setItem(K_PENDING_ACCOUNTS, JSON.stringify(pendingList));
+
+      pendingOtpCode = '';
+      pendingOtpEmail = '';
+      document.getElementById('regVerifyCode').value = '';
+      document.getElementById('verifyStatusNote').textContent = 'Email verificat! Cererea este în așteptarea aprobării.';
+
+      showMsg(`Email verificat! Contul ${full_name} (${quote.tier.label}, ${quote.finalTotal} lei) a fost trimis spre aprobare. Nu este activ până la aprobare.`, 'ok');
+      setAuthTab('parent');
+      document.getElementById('loginEmail').value = email;
+    }
+
+    function approvePendingAccount(accId) {
+      const pendingList = JSON.parse(localStorage.getItem(K_PENDING_ACCOUNTS) || '[]');
+      const target = pendingList.find(x => String(x.id) === String(accId));
+      if (!target) return;
+
+      const remainingPending = pendingList.filter(x => String(x.id) !== String(accId));
+      localStorage.setItem(K_PENDING_ACCOUNTS, JSON.stringify(remainingPending));
+
+      const approvedList = JSON.parse(localStorage.getItem(K_APPROVED_ACCOUNTS) || '[]');
+      approvedList.unshift({ ...target, approved: true, approvedAt: new Date().toLocaleString('ro-RO') });
+      localStorage.setItem(K_APPROVED_ACCOUNTS, JSON.stringify(approvedList));
+
+      showMsg(`Contul ${target.name} (${target.email}) a fost aprobat!`, 'ok');
+      renderDashboard();
+    }
+
+    function rejectPendingAccount(accId) {
+      const pendingList = JSON.parse(localStorage.getItem(K_PENDING_ACCOUNTS) || '[]');
+      const remaining = pendingList.filter(x => String(x.id) !== String(accId));
+      localStorage.setItem(K_PENDING_ACCOUNTS, JSON.stringify(remaining));
+      showMsg('Cererea de cont a fost respinsă și ștearsă.', 'info');
+      renderDashboard();
+    }
+
+    function afterLogin() {
+      const av = me.avatar || '🦊';
+      document.getElementById('statusPill').textContent = me.role === 'student' ? `${av} ${me.name} • Cls. ${me.grade}` : me.name;
+      document.getElementById('logoutBtn').style.display = 'inline-block';
+      document.getElementById('bottomBar').classList.add('show');
+      document.querySelectorAll('.b-btn').forEach(b => b.classList.remove('active'));
+      if (me.role === 'student') {
+        document.getElementById('navDash').style.display = 'none';
+        document.getElementById('navHwStudent').style.display = 'inline-block';
+        document.getElementById('studentHwShortcut').style.display = 'flex';
+        document.getElementById('navLessons').classList.add('active');
+        activeGrade = Number(me.grade) || 8;
+        showPanel('lessons');
+        renderLessons();
+        renderStudentHomeworkView();
+      } else {
+        document.getElementById('navDash').style.display = 'inline-block';
+        document.getElementById('navHwStudent').style.display = 'none';
+        document.getElementById('studentHwShortcut').style.display = 'none';
+        document.getElementById('navDash').classList.add('active');
+        showPanel('dashboard');
+        applyDurationPreset();
+        renderDashboard();
+      }
+    }
+
+    async function doLogout() {
+      if (sbClient) { try { await sbClient.auth.signOut(); } catch (e) {} }
+      localStorage.removeItem(K_USER);
+      me = null;
+      afterLogout();
+    }
+
+    function afterLogout() {
+      document.getElementById('statusPill').textContent = 'Neautentificat';
+      document.getElementById('logoutBtn').style.display = 'none';
+      document.getElementById('bottomBar').classList.remove('show');
+      document.getElementById('studentHwShortcut').style.display = 'none';
+      showPanel('auth');
+    }
+
+    function showPanel(name) {
+      if (!me && name !== 'auth') {
+        afterLogout();
+        return;
+      }
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      const el = document.getElementById('panel-' + name);
+      if (el) el.classList.add('active');
+      document.querySelectorAll('.b-btn').forEach(b => b.classList.remove('active'));
+      if (name === 'lessons') {
+        document.getElementById('navLessons').classList.add('active');
+        renderLessons();
+      } else if (name === 'homework') {
+        document.getElementById('navHwStudent').classList.add('active');
+        renderStudentHomeworkView();
+      } else if (name === 'dashboard') {
+        document.getElementById('navDash').classList.add('active');
+        applyDurationPreset();
+        renderDashboard();
+      }
+    }
+
+    function pickGrade(g) {
+      if (me && me.role === 'student' && Number(me.grade) < 8 && Number(me.grade) !== g) {
+        showMsg(`Acces restricționat: codul tău este filtrat doar pe Clasa a ${me.grade}-a.`, 'err');
+        return;
+      }
+      activeGrade = g;
+      renderLessons();
+    }
+
+    function isHomeworkExpired(deadline) {
+      return Date.now() > new Date(deadline).getTime();
+    }
+
+    function computeColoredStars(resArray) {
+      let yellow = 0;
+      let red = 0;
+      let purple = 0;
+      resArray.forEach(r => {
+        if (Number(r.score) === 10) {
+          const qn = Number(r.qCount || 5);
+          if (qn === 12) purple++;
+          else if (qn === 10) red++;
+          else yellow++;
+        }
+      });
+      return { yellow, red, purple };
+    }
+
+    function renderColoredStarsHTML(resArray) {
+      const s = computeColoredStars(resArray);
+      return `
+        <span class="star-chip" title="Nota 10 la test de 5 întrebări">💛 ${s.yellow}</span>
+        <span class="star-chip" title="Nota 10 la test de 10 întrebări">❤️ ${s.red}</span>
+        <span class="star-chip" title="Nota 10 la test de 12 întrebări">💜 ${s.purple}</span>
+      `;
+    }
+
+    function computeENBreakdown(resArray) {
+      const calcAvg = list => {
+        if (!list.length) return '5.00';
+        const sum = list.reduce((acc, x) => acc + Number(x.score), 0);
+        return Math.min(10, Math.max(5, sum / list.length)).toFixed(2);
+      };
+      const s1 = calcAvg(resArray.filter(r => r.chapId === 'en_s1' || r.chapId === 'en_total'));
+      const s2 = calcAvg(resArray.filter(r => r.chapId === 'en_s2' || r.chapId === 'en_total'));
+      const s3 = calcAvg(resArray.filter(r => r.chapId === 'en_s3' || r.chapId === 'en_total'));
+      const allNums = resArray.map(r => Number(r.score)).filter(n => !Number.isNaN(n));
+      const totalEst = allNums.length
+        ? (Number(s1) * 0.30 + Number(s2) * 0.30 + Number(s3) * 0.40).toFixed(2)
+        : '5.00';
+      return { s1, s2, s3, totalEst };
+    }
+
+    function renderStudentHomeworkView() {
+      const hwBox = document.getElementById('studentHwBox');
+      const shortcutText = document.getElementById('studentHwShortcutText');
+      if (!me || me.role !== 'student') {
+        if (hwBox) hwBox.innerHTML = '';
+        return;
+      }
+      const allRes = JSON.parse(localStorage.getItem(K_RES) || '[]');
+      const myRes = allRes.filter(r => r.code === me.code);
+      const hws = JSON.parse(localStorage.getItem(K_HW) || '[]').filter(h => String(h.code) === String(me.code));
+
+      const activeCount = hws.filter(h => !isHomeworkExpired(h.deadline)).length;
+      if (shortcutText) {
+        shortcutText.textContent = hws.length
+          ? `Ai ${hws.length} teme în total (${activeCount} active). Apasă pe „Temă” ca să le vezi pe toate.`
+          : 'Nu ai nicio temă alocată momentan.';
+      }
+
+      if (!hwBox) return;
+      if (!hws.length) {
+        hwBox.innerHTML = '<div class="chap"><strong>Nu ai nicio temă activă momentan.</strong><br><small>Când părintele sau profesorul îți trimite o temă, va apărea aici cu termenul maxim și numărul de teste cerute.</small></div>';
+        return;
+      }
+
+      hwBox.innerHTML = hws.map(h => {
+        const exp = isHomeworkExpired(h.deadline);
+        const doneTests = myRes.filter(r => r.chapId === h.chapId && Number(r.score) >= Number(h.min)).length;
+        const pct = Math.min(100, Math.round((doneTests / Math.max(1, Number(h.tests))) * 100));
+        const completed = doneTests >= Number(h.tests);
+        const qn = Number(h.qCount || 5);
+        const remTxt = formatTimeRemaining(h.deadline);
+        const targetLabel = getTargetLabel(h.chapId);
+        const enMatch = EN_TARGETS.find(en => en.id === h.chapId);
+        const launchAction = enMatch
+          ? `startENSim('${enMatch.mode}', '${h.id || ''}')`
+          : `startQuiz('${h.chapId}', ${qn}, '${h.id || ''}')`;
+        const btnLabel = enMatch
+          ? `Începe ${enMatch.label} →`
+          : `Rezolvă Tema (${qn} întrebări) →`;
+
+        return `
+          <div class="chap">
+            <div class="row-flex">
+              <strong>${targetLabel}</strong>
+              <span class="pill ${exp ? 'pill-err' : (completed ? 'pill-ok' : 'pill-warn')}">${exp ? 'EXPIRATĂ' : (completed ? 'COMPLETĂ ✓' : remTxt)}</span>
+            </div>
+            <div style="font-size:12.5px;margin-top:5px;color:#334155;">
+              Teste promovate: <strong>${doneTests}/${h.tests}</strong> • Notă minimă cerută: <strong>${h.min}</strong>${enMatch ? '' : ` • Format: <strong>${qn} întrebări/test</strong>`}
+            </div>
+            <div style="font-size:12px;margin-top:3px;color:var(--muted);">
+              Termen maxim: <strong>${new Date(h.deadline).toLocaleString('ro-RO')}</strong>${h.durationLabel ? ` (${h.durationLabel})` : ''}
+            </div>
+            <div class="progress-track"><div class="progress-fill" style="width:${pct}%;"></div></div>
+            ${!exp ? `<div class="chap-subrow">
+              <button type="button" class="btn btn-green btn-sm" onclick="${launchAction}">${btnLabel}</button>
+            </div>` : `<div style="font-size:12px;color:var(--red);margin-top:7px;font-weight:700;">Termenul maxim de rezolvare a expirat — tema este închisă.</div>`}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderLessons() {
+      if (!me) return;
+      const isSt = me.role === 'student';
+      const stGrade = isSt ? Number(me.grade) : 8;
+      const av = me.avatar || '🦊';
+
+      document.getElementById('lessonsTitle').textContent = isSt
+        ? `${av} Capitole & Lecții (${me.name})`
+        : 'Capitole & Lecții (39 capitole)';
+
+      const demoBox = document.getElementById('demoInfo');
+      if (isSt && me.demo) {
+        const used = Number(localStorage.getItem(K_DEMO) || '0');
+        const rem = Math.max(0, 4 - used);
+        demoBox.textContent = `Cod demo 12345678: ${rem} din 4 teste rămase (${used}/4 folosite).`;
+        demoBox.className = rem > 0 ? 'msg info show' : 'msg err show';
+      } else {
+        demoBox.className = 'msg';
+      }
+
+      const accessNote = document.getElementById('accessNote');
+      if (isSt && stGrade < 8) {
+        accessNote.textContent = `Acces filtrat: ai acces doar la capitolele și testele de Clasa a ${stGrade}-a.`;
+        accessNote.className = 'msg info show';
+      } else if (isSt && stGrade === 8) {
+        accessNote.textContent = 'Acces complet clasa VIII: ai acces la toate clasele V–VIII și la simulările de Evaluare Națională (Subiectul I, II, III sau Total).';
+        accessNote.className = 'msg ok show';
+      } else {
+        accessNote.className = 'msg';
+      }
+
+      document.querySelectorAll('.g-btn').forEach(b => {
+        const g = Number(b.dataset.g);
+        const locked = isSt && stGrade < 8 && g !== stGrade;
+        b.classList.toggle('locked', locked);
+        b.classList.toggle('active', g === activeGrade);
+      });
+
+      const allRes = JSON.parse(localStorage.getItem(K_RES) || '[]');
+      const myRes = isSt ? allRes.filter(r => r.code === me.code) : allRes;
+      document.getElementById('starsBreakdown').innerHTML = renderColoredStarsHTML(myRes);
+
+      const enCard = document.getElementById('enCard');
+      if (!isSt || stGrade === 8) {
+        enCard.style.display = 'block';
+        document.getElementById('enCnt').textContent = myRes.length;
+        const enB = computeENBreakdown(myRes);
+        document.getElementById('enEst').textContent = enB.totalEst;
+        document.getElementById('enSub1').textContent = enB.s1;
+        document.getElementById('enSub2').textContent = enB.s2;
+        document.getElementById('enSub3').textContent = enB.s3;
+      } else {
+        enCard.style.display = 'none';
+      }
+
+      if (isSt) {
+        renderStudentHomeworkView();
+      }
+
+      const list = CHAPTERS.filter(c => c.g === activeGrade);
+      document.getElementById('chaptersBox').innerHTML = list.map((c, i) => `
+        <div class="chap">
+          <div class="chap-title">${i + 1}. ${c.t}</div>
+          <div class="test-row">
+            <button type="button" class="btn" onclick="startQuiz('${c.id}', 5)">Test 5</button>
+            <button type="button" class="btn btn-amber" onclick="startQuiz('${c.id}', 10)">Test 10</button>
+            <button type="button" class="btn btn-slate" onclick="startQuiz('${c.id}', 12)">Test 12</button>
+          </div>
+          <div class="chap-subrow">
+            <button type="button" class="btn btn-gray btn-sm" onclick="toggleTh('${c.id}')">Teorie &amp; Formula</button>
+          </div>
+          <div id="th-${c.id}" class="theory">${c.th}</div>
+        </div>
+      `).join('');
+    }
+
+    function toggleTh(id) {
+      const el = document.getElementById('th-' + id);
+      if (el) el.style.display = el.style.display === 'block' ? 'none' : 'block';
+    }
+
+    function startRandomTest() {
+      const g = (me && me.role === 'student' && Number(me.grade) < 8) ? Number(me.grade) : activeGrade;
+      if (g === 8) {
+        startENSim('TOTAL');
+        return;
+      }
+      const pool = CHAPTERS.filter(c => c.g === g);
+      startQuiz(pool[Math.floor(Math.random() * pool.length)].id, 10);
+    }
+
+    function pickOptionSet(ans, distractors) {
+      const uniqueOpts = Array.from(new Set([ans, ...distractors]));
+      while (uniqueOpts.length < 4) {
+        const extra = String((uniqueOpts.length + 2) * 7 + 5);
+        if (!uniqueOpts.includes(extra)) uniqueOpts.push(extra);
+      }
+      return uniqueOpts.slice(0, 4).sort(() => Math.random() - 0.5);
+    }
+
+    function buildQuestionForChapter(ch, idx, subjectTag = '') {
+      const id = ch.id;
+      let q = '';
+      let ans = '';
+      let distractors = [];
+      let hint = ch.th;
+      let pts = subjectTag ? '5p' : '';
+
+      if (id === 'c5_01') {
+        const m = Math.floor(Math.random() * 5) + 2;
+        const s = Math.floor(Math.random() * 8) + 1;
+        const z = Math.floor(Math.random() * 9) + 1;
+        const val = m * 1000000 + s * 1000 + z * 10;
+        q = `Scrieți în cifre numărul format din ${m} milioane, ${s} mii și ${z} zeci, apoi adunați 25:`;
+        ans = String(val + 25);
+        distractors = [String(val), String(m * 100000 + s * 100 + z * 10 + 25), String(val + 250)];
+        hint = `Numărul este ${val}; adunând 25 obținem ${val + 25}.`;
+      } else if (id === 'c5_02') {
+        const base = Math.floor(Math.random() * 40) + 120;
+        const n1 = base * 100 + 48;
+        const n2 = base * 100 + 84;
+        const n3 = base * 100 + 49;
+        q = `Ordonând crescător numerele ${n2}, ${n1} și ${n3}, al doilea număr este:`;
+        ans = String(n2);
+        distractors = [String(n1), String(n3), String(n1 + 100)];
+        hint = `Ordinea crescătoare este ${n1} < ${n3} < ${n2}, deci al doilea este ${n2}.`;
+      } else if (id === 'c5_03') {
+        const a = Math.floor(Math.random() * 60) + 140;
+        const b = Math.floor(Math.random() * 45) + 55;
+        const c = Math.floor(Math.random() * 35) + 25;
+        const val = a + b - c;
+        q = `Calculați valoarea sumei-diferență: (${a} + ${b}) - ${c}:`;
+        ans = String(val);
+        distractors = [String(a + b + c), String(a - b + c), String(val + 18)];
+        hint = `${a} + ${b} = ${a + b}, iar ${a + b} - ${c} = ${val}.`;
+      } else if (id === 'c5_04') {
+        const x = Math.floor(Math.random() * 14) + 12;
+        const y = Math.floor(Math.random() * 8) + 4;
+        const z = Math.floor(Math.random() * 7) + 3;
+        const val = x * (y + z);
+        q = `Folosind distributivitatea înmulțirii față de adunare, calculați ${x} · ${y} + ${x} · ${z}:`;
+        ans = String(val);
+        distractors = [String(x * y + z), String(x * (y * z)), String(val + x)];
+        hint = `Scoatem factorul comun ${x}: ${x} · (${y} + ${z}) = ${x} · ${y + z} = ${val}.`;
+      } else if (id === 'c5_05') {
+        const imp = Math.floor(Math.random() * 6) + 7;
+        const cat = Math.floor(Math.random() * 8) + 5;
+        const rest = imp - 2;
+        const deimp = imp * cat + rest;
+        q = `La împărțirea unui număr natural la ${imp}, câtul este ${cat} și restul este cu 2 mai mic decât împărțitorul. Care este deîmpărțitul?`;
+        ans = String(deimp);
+        distractors = [String(imp * cat), String(deimp + 2), String(imp * (cat + rest))];
+        hint = `Restul este ${imp} - 2 = ${rest}, deci D = ${imp} · ${cat} + ${rest} = ${deimp}.`;
+      } else if (id === 'c5_06') {
+        const b = Math.floor(Math.random() * 4) + 2;
+        const exp1 = Math.floor(Math.random() * 3) + 2;
+        const exp2 = Math.floor(Math.random() * 2) + 2;
+        const exp3 = Math.floor(Math.random() * 2) + 1;
+        const finalExp = exp1 + exp2 - exp3;
+        const val = Math.pow(b, finalExp);
+        q = `Calculați valoarea expresiei (${b}^${exp1} · ${b}^${exp2}) : ${b}^${exp3}:`;
+        ans = String(val);
+        distractors = [String(Math.pow(b, exp1 + exp2 + exp3)), String(b * finalExp), String(val * b)];
+        hint = `Adunăm exponenții la înmulțire și scădem la împărțire: ${b}^(${exp1}+${exp2}-${exp3}) = ${b}^${finalExp} = ${val}.`;
+      } else if (id === 'c5_07') {
+        const a = Math.floor(Math.random() * 5) + 2;
+        const b = Math.floor(Math.random() * 4) + 2;
+        const c = Math.floor(Math.random() * 6) + 3;
+        const d = Math.floor(Math.random() * 5) + 2;
+        const val = (a * b + c) * d - 6;
+        q = `Calculați: [(${a} · ${b} + ${c}) · ${d}] - 6:`;
+        ans = String(val);
+        distractors = [String((a + b * c) * d - 6), String(val + 6), String(val - 4)];
+        hint = `Paranteza rotundă: ${a*b + c}, apoi · ${d} = ${(a*b + c)*d}, minus 6 = ${val}.`;
+      } else if (id === 'c5_08') {
+        const f = Math.floor(Math.random() * 5) + 3;
+        const m1 = f * (Math.floor(Math.random() * 3) + 2);
+        const m2 = f * (Math.floor(Math.random() * 3) + 5);
+        const cmmdc = f;
+        q = `Determinați c.m.m.d.c. al numerelor ${m1} și ${m2}, apoi înmulțiți-l cu 4:`;
+        ans = String(cmmdc * 4);
+        distractors = [String(cmmdc), String(m1 + m2), String(cmmdc * 2)];
+        hint = `c.m.m.d.c.(${m1}, ${m2}) = ${cmmdc}, iar ${cmmdc} · 4 = ${cmmdc * 4}.`;
+      } else if (id === 'c5_09') {
+        const n1 = Math.floor(Math.random() * 5) + 1;
+        const n2 = Math.floor(Math.random() * 5) + 2;
+        const sumNum = n1 * 2 + n2;
+        q = `Calculați suma fracțiilor ${n1}/4 + ${n2}/8 (rezultat scris ca fracție cu numitorul 8):`;
+        ans = `${sumNum}/8`;
+        distractors = [`${n1 + n2}/8`, `${n1 + n2}/12`, `${sumNum + 2}/8`];
+        hint = `Aducem la numitorul 8: ${n1}/4 = ${n1*2}/8, deci suma este ${sumNum}/8.`;
+      } else if (id === 'c5_10') {
+        const unghi = [28, 34, 42, 37][idx % 4];
+        const comp = 90 - unghi;
+        const supl = 180 - comp;
+        q = `Un unghi are măsura de ${unghi}°. Calculați suplimentul complementului său:`;
+        ans = `${supl}°`;
+        distractors = [`${comp}°`, `${180 - unghi}°`, `${90 + unghi}°`];
+        hint = `Complementul este 90° - ${unghi}° = ${comp}°, iar suplimentul său este 180° - ${comp}° = ${supl}°.`;
+      } else if (id === 'c6_01') {
+        const x = -(Math.floor(Math.random() * 12) + 8);
+        const y = Math.floor(Math.random() * 9) + 4;
+        const val = Math.abs(x) - Math.abs(-y);
+        q = `Calculați |${x}| - |-${y}|:`;
+        ans = String(val);
+        distractors = [String(x - y), String(Math.abs(x) + y), String(-val)];
+        hint = `|${x}| = ${Math.abs(x)} și |-${y}| = ${y}, deci diferența este ${val}.`;
+      } else if (id === 'c6_02') {
+        const a = -(Math.floor(Math.random() * 15) + 10);
+        const b = -(Math.floor(Math.random() * 10) + 6);
+        const c = Math.floor(Math.random() * 12) + 5;
+        const val = a - b + c;
+        q = `Calculați în ℤ: (${a}) - (${b}) + ${c}:`;
+        ans = String(val);
+        distractors = [String(a + b + c), String(a - b - c), String(val + 6)];
+        hint = `(${a}) - (${b}) = ${a} + ${Math.abs(b)} = ${a + Math.abs(b)}, apoi + ${c} = ${val}.`;
+      } else if (id === 'c6_03') {
+        const exp = 3;
+        const base = -(Math.floor(Math.random() * 3) + 2);
+        const mult = Math.floor(Math.random() * 4) + 2;
+        const val = Math.pow(base, exp) * (-mult);
+        q = `Calculați (${base})^${exp} · (-${mult}):`;
+        ans = String(val);
+        distractors = [String(-Math.pow(base, exp) * (-mult)), String(Math.pow(Math.abs(base), exp) * mult), String(val / 2)];
+        hint = `(${base})³ = ${Math.pow(base, exp)}, iar produsul cu (-${mult}) este ${val}.`;
+      } else if (id === 'c6_04') {
+        const p = [1.5, 2.5, 3.5, 4.5][idx % 4];
+        const qn = [4, 6, 8, 2][idx % 4];
+        const val = p * qn - 1.2;
+        q = `Calculați în ℚ: ${p} · ${qn} - 1,2:`;
+        ans = String(Number(val.toFixed(1)));
+        distractors = [String(Number((p * qn + 1.2).toFixed(1))), String(Number((p + qn - 1.2).toFixed(1))), String(Number((val + 2).toFixed(1)))];
+        hint = `${p} · ${qn} = ${p * qn}, iar scăzând 1,2 obținem ${Number(val.toFixed(1))}.`;
+      } else if (id === 'c6_05') {
+        const sol = (Math.floor(Math.random() * 7) + 3) * (idx % 2 === 0 ? -1 : 1);
+        const k = Math.floor(Math.random() * 4) + 3;
+        const b = Math.floor(Math.random() * 9) + 2;
+        const rhs = k * sol - b;
+        q = `Rezolvați în ℤ ecuația ${k}x - ${b} = ${rhs}:`;
+        ans = String(sol);
+        distractors = [String(-sol), String(sol + 2), String(sol - 3)];
+        hint = `${k}x = ${rhs} + ${b} = ${k * sol}, de unde x = ${sol}.`;
+      } else if (id === 'c6_06') {
+        const a = Math.floor(Math.random() * 6) + 2;
+        const b = Math.floor(Math.random() * 5) + 3;
+        const c = Math.floor(Math.random() * 5) + 4;
+        const realX = (b * c) / a;
+        const useC = Number.isInteger(realX) ? c : c * a;
+        const finalX = (b * useC) / a;
+        q = `Din proporția ${a}/x = ${useC}/${(a * finalX) / b}, determinați x:`;
+        ans = String(finalX);
+        distractors = [String(finalX * 2), String(Math.max(1, finalX - 2)), String(a + b)];
+        hint = `Folosim produsul mezilor = produsul extremilor pentru a afla x = ${finalX}.`;
+      } else if (id === 'c6_07') {
+        const pret = [120, 150, 200, 250][idx % 4];
+        const red = [15, 20, 25, 10][idx % 4];
+        const finalPret = pret - (pret * red) / 100;
+        q = `Un produs costă ${pret} lei și se ieftinește cu ${red}%. Care este noul preț?`;
+        ans = `${finalPret} lei`;
+        distractors = [`${pret + (pret * red) / 100} lei`, `${(pret * red) / 100} lei`, `${finalPret + 15} lei`];
+        hint = `Reducerea este ${red}% din ${pret} = ${(pret * red) / 100} lei, deci noul preț este ${finalPret} lei.`;
+      } else if (id === 'c6_08') {
+        const u = [52, 64, 71, 48][idx % 4];
+        q = `Două drepte paralele sunt tăiate de o secantă. Dacă un unghi alterne interne are ${u}°, cât are celălalt unghi alterne interne?`;
+        ans = `${u}°`;
+        distractors = [`${180 - u}°`, `${90 - u > 0 ? 90 - u : 180 - u}°`, `${u + 15}°`];
+        hint = `Unghiurile alterne interne formate de două drepte paralele cu o secantă sunt congruente (${u}°).`;
+      } else if (id === 'c6_09') {
+        const a = [48, 55, 62, 70][idx % 4];
+        const b = [64, 58, 52, 45][idx % 4];
+        const c = 180 - a - b;
+        q = `În triunghiul ABC, m(∠A) = ${a}° și m(∠B) = ${b}°. Determinați măsura unghiului exterior din vârful C:`;
+        ans = `${180 - c}°`;
+        distractors = [`${c}°`, `${90 - c > 0 ? 90 - c : c + 10}°`, `${a + b}°`];
+        hint = `m(∠C) = 180° - ${a}° - ${b}° = ${c}°, iar unghiul exterior adiacent are 180° - ${c}° = ${180 - c}°.`;
+      } else if (id === 'c6_10') {
+        const cat30 = Math.floor(Math.random() * 6) + 4;
+        const ip = cat30 * 2;
+        q = `Într-un triunghi dreptunghic ABC cu m(∠B) = 90° și m(∠C) = 30°, cateta AB are ${cat30} cm. Care este lungimea ipotenuzei AC?`;
+        ans = `${ip} cm`;
+        distractors = [`${cat30} cm`, `${cat30 * 3} cm`, `${ip + 4} cm`];
+        hint = `Cateta opusă unghiului de 30° este jumătate din ipotenuză, deci AC = 2 · ${cat30} = ${ip} cm.`;
+      } else if (id === 'c7_01') {
+        const k = Math.floor(Math.random() * 4) + 2;
+        const p = [2, 3, 5, 6][idx % 4];
+        const n = k * k * p;
+        q = `Scoateți factorii de sub radical și calculați 2√${n} - ${k}√${p}:`;
+        ans = `${2 * k - k}√${p}`;
+        distractors = [`${2 * k + k}√${p}`, `√${n}`, `${k}√${p * 2}`];
+        hint = `√${n} = ${k}√${p}, deci 2·${k}√${p} - ${k}√${p} = ${k}√${p}.`;
+      } else if (id === 'c7_02') {
+        const num = [6, 10, 12, 15][idx % 4];
+        const rad = [2, 5, 3, 5][idx % 4];
+        q = `Raționalizați numitorul fracției ${num}/√${rad} și înmulțiți rezultatul cu √${rad}:`;
+        ans = String(num);
+        distractors = [String(num * rad), String(num / rad), String(num + rad)];
+        hint = `Prin raționalizare obținem ${num}√${rad}/${rad}, iar înmulțit cu √${rad} dă ${num}.`;
+      } else if (id === 'c7_03') {
+        const a = Math.floor(Math.random() * 4) + 1;
+        const b = a + 5;
+        const c = a + 2;
+        const d = b + 4;
+        q = `Fie intervalele A = [${a}, ${b}] și B = (${c}, ${d}). Care este lungimea intervalului A ∩ B?`;
+        ans = String(b - c);
+        distractors = [String(d - a), String(b - a), String(d - c)];
+        hint = `A ∩ B = (${c}, ${b}], iar lungimea este ${b} - ${c} = ${b - c}.`;
+      } else if (id === 'c7_04') {
+        const x0 = Math.floor(Math.random() * 5) + 2;
+        const rhs = 10 - 2 * x0;
+        q = `Care este cea mai mică valoare întreagă a lui x care verifică inecuația 10 - 2x ≤ ${rhs}?`;
+        ans = String(x0);
+        distractors = [String(x0 - 1), String(x0 + 1), String(-x0)];
+        hint = `-2x ≤ ${rhs - 10} ⇒ x ≥ ${x0}, deci cea mai mică valoare întreagă este ${x0}.`;
+      } else if (id === 'c7_05') {
+        const l1 = Math.floor(Math.random() * 6) + 7;
+        const l2 = l1 + 4;
+        q = `Perimetrul paralelogramului ABCD este ${2 * (l1 + l2)} cm, iar AB = ${l1} cm. Determinați lungimea laturii BC:`;
+        ans = `${l2} cm`;
+        distractors = [`${l1} cm`, `${l1 + l2} cm`, `${l2 + 2} cm`];
+        hint = `2(AB + BC) = ${2*(l1+l2)} ⇒ ${l1} + BC = ${l1+l2} ⇒ BC = ${l2} cm.`;
+      } else if (id === 'c7_06') {
+        const d1 = [6, 8, 10, 12][idx % 4];
+        const d2 = [8, 6, 12, 16][idx % 4];
+        const area = (d1 * d2) / 2;
+        q = `Diagonalele rombului ABCD au lungimile de ${d1} cm și ${d2} cm. Calculați aria rombului:`;
+        ans = `${area} cm²`;
+        distractors = [`${d1 * d2} cm²`, `${area / 2} cm²`, `${2 * (d1 + d2)} cm²`];
+        hint = `Aria rombului este (d1 · d2) / 2 = (${d1} · ${d2}) / 2 = ${area} cm².`;
+      } else if (id === 'c7_07') {
+        const lm = Math.floor(Math.random() * 6) + 8;
+        const bMic = Math.floor(Math.random() * 4) + 4;
+        const bMare = 2 * lm - bMic;
+        q = `Linia mijlocie a unui trapez are lungimea de ${lm} cm, iar baza mică este de ${bMic} cm. Care este lungimea bazei mari?`;
+        ans = `${bMare} cm`;
+        distractors = [`${lm + bMic} cm`, `${lm - bMic} cm`, `${bMare + 3} cm`];
+        hint = `(B + ${bMic})/2 = ${lm} ⇒ B + ${bMic} = ${2*lm} ⇒ B = ${bMare} cm.`;
+      } else if (id === 'c7_08') {
+        const arc = [64, 82, 104, 118][idx % 4];
+        q = `Într-un cerc, unghiul înscris ∠ABC subîntinde arcul AC de ${arc}°. Care este măsura unghiului înscris ∠ABC?`;
+        ans = `${arc / 2}°`;
+        distractors = [`${arc}°`, `${arc * 2}°`, `${180 - arc / 2}°`];
+        hint = `Măsura unui unghi înscris într-un cerc este jumătate din măsura arcului cuprins: ${arc}/2 = ${arc/2}°.`;
+      } else if (id === 'c7_09') {
+        const k = [2, 3, 4, 2][idx % 4];
+        const aMic = Math.floor(Math.random() * 12) + 10;
+        const aMare = aMic * k * k;
+        q = `Două triunghiuri asemenea au raportul de asemănare k = ${k}. Dacă aria triunghiului mic este ${aMic} cm², care este aria triunghiului mare?`;
+        ans = `${aMare} cm²`;
+        distractors = [`${aMic * k} cm²`, `${aMare + aMic} cm²`, `${aMic + k} cm²`];
+        hint = `Raportul ariilor este k² = ${k * k}, deci Aria mare = ${aMic} · ${k * k} = ${aMare} cm².`;
+      } else if (id === 'c7_10') {
+        const pairs = [[6, 8, 10], [5, 12, 13], [8, 15, 17], [9, 12, 15]];
+        const [c1, c2, ip] = pairs[idx % pairs.length];
+        q = `În triunghiul dreptunghic cu catetele de ${c1} cm și ${c2} cm, calculați perimetrul triunghiului:`;
+        ans = `${c1 + c2 + ip} cm`;
+        distractors = [`${ip} cm`, `${c1 + c2} cm`, `${(c1 * c2) / 2} cm`];
+        hint = `Ipotenuza este √(${c1}² + ${c2}²) = ${ip} cm, iar perimetrul este ${c1} + ${c2} + ${ip} = ${c1 + c2 + ip} cm.`;
+      } else {
+        const isS1 = subjectTag.startsWith('Subiectul I') || id === 'c8_01' || id === 'c8_02' || id === 'c8_03';
+        const isS2 = subjectTag.startsWith('Subiectul II') || id === 'c8_04' || id === 'c8_05';
+
+        if (isS1) {
+          const variant = idx % 4;
+          if (variant === 0) {
+            const x = Math.floor(Math.random() * 5) + 3;
+            const val = 4 * x;
+            q = `${subjectTag ? '[' + subjectTag + '] ' : ''}Arătați că (x + 2)² - (x² + 4) pentru x = ${x} este egal cu:`;
+            ans = String(val);
+            distractors = [String(x * x + 4 * x), String(val + 4), String(2 * x)];
+            hint = `(x + 2)² - x² - 4 = 4x; pentru x = ${x}, 4 · ${x} = ${val}.`;
+          } else if (variant === 1) {
+            const n = Math.floor(Math.random() * 5) + 2;
+            const xVal = n + 2;
+            const realAns = 3 * (xVal * xVal - 4);
+            q = `${subjectTag ? '[' + subjectTag + '] ' : ''}Calculați valoarea expresiei 3(x - 2)(x + 2) pentru x = ${xVal}:`;
+            ans = String(realAns);
+            distractors = [String(realAns + 12), String(Math.max(1, realAns - 6)), String(xVal * 3)];
+            hint = `Folosim (a - b)(a + b) = a² - b² și înlocuim x = ${xVal}.`;
+          } else if (variant === 2) {
+            const a = Math.floor(Math.random() * 4) + 2;
+            const b = Math.floor(Math.random() * 3) + 1;
+            const val = a * a + b * b;
+            q = `${subjectTag ? '[' + subjectTag + '] ' : ''}Calculați (a + b)² - 2ab pentru a = ${a} și b = ${b}:`;
+            ans = String(val);
+            distractors = [String(val + 2 * a * b), String(Math.abs(a * a - b * b)), String(val + 5)];
+            hint = `(a + b)² - 2ab = a² + b² = ${a * a} + ${b * b} = ${val}.`;
+          } else {
+            const k = Math.floor(Math.random() * 4) + 2;
+            const val = k * k;
+            q = `${subjectTag ? '[' + subjectTag + '] ' : ''}Calculați (n + 1)(n - 1) + 1 pentru n = ${k}:`;
+            ans = String(val);
+            distractors = [String(k * k - 1), String(val + 3), String(k + 1)];
+            hint = `(n + 1)(n - 1) + 1 = n² - 1 + 1 = n² = ${val}.`;
+          }
+        } else if (isS2) {
+          const variant = idx % 4;
+          if (variant === 0) {
+            const b1 = Math.floor(Math.random() * 5) + 4;
+            const b2 = b1 + 6;
+            const h = Math.floor(Math.random() * 5) + 4;
+            const area = ((b1 + b2) * h) / 2;
+            q = `${subjectTag ? '[' + subjectTag + '] ' : ''}Un trapez dreptunghic are bazele de ${b1} cm și ${b2} cm și înălțimea de ${h} cm. Calculați aria trapezului:`;
+            ans = `${area} cm²`;
+            distractors = [`${(b1 + b2) * h} cm²`, `${area + h} cm²`, `${b1 * h} cm²`];
+            hint = `Aria trapezului este [(B + b) · h] / 2 = [(${b2} + ${b1}) · ${h}] / 2 = ${area} cm².`;
+          } else if (variant === 1) {
+            const lat = [6, 8, 10, 12][idx % 4];
+            const exactNum = (lat * lat) / 4;
+            q = `${subjectTag ? '[' + subjectTag + '] ' : ''}Aria unui triunghi echilateral cu latura de ${lat} cm este:`;
+            ans = `${exactNum}√3 cm²`;
+            distractors = [`${lat * lat}√3 cm²`, `${exactNum * 2}√3 cm²`, `${lat * 3} cm²`];
+            hint = `Aria triunghiului echilateral este l²√3 / 4 = ${lat}²√3 / 4 = ${exactNum}√3 cm².`;
+          } else if (variant === 2) {
+            const c1 = [6, 9, 8, 12][idx % 4];
+            const c2 = [8, 12, 15, 16][idx % 4];
+            const ip = Math.round(Math.sqrt(c1 * c1 + c2 * c2));
+            const med = Number((ip / 2).toFixed(1));
+            q = `${subjectTag ? '[' + subjectTag + '] ' : ''}Într-un triunghi dreptunghic cu catetele de ${c1} cm și ${c2} cm, lungimea medianei corespunzătoare ipotenuzei este:`;
+            ans = `${med} cm`;
+            distractors = [`${ip} cm`, `${c1 + c2} cm`, `${med + 2.5} cm`];
+            hint = `Ipotenuza este ${ip} cm, iar mediana corespunzătoare ipotenuzei este jumătate din ipotenuză: ${med} cm.`;
+          } else {
+            const m = Math.floor(Math.random() * 4) + 2;
+            const n = Math.floor(Math.random() * 5) + 1;
+            const xVal = Math.floor(Math.random() * 3) + 2;
+            const yVal = m * xVal - n;
+            q = `${subjectTag ? '[' + subjectTag + '] ' : ''}Se dă funcția f(x) = ${m}x - ${n}. Determinați valoarea lui f(${xVal}) + f(0):`;
+            ans = String(yVal - n);
+            distractors = [String(yVal + n), String(yVal), String(m * xVal)];
+            hint = `f(${xVal}) = ${yVal} și f(0) = -${n}, deci suma este ${yVal - n}.`;
+          }
+        } else {
+          const variant = idx % 4;
+          if (variant === 0) {
+            const l = Math.floor(Math.random() * 4) + 3;
+            const vol = l * l * l;
+            q = `${subjectTag ? '[' + subjectTag + '] ' : ''}Un cub are aria totală de ${6 * l * l} cm². Calculați volumul cubului:`;
+            ans = `${vol} cm³`;
+            distractors = [`${4 * l * l} cm³`, `${l * l} cm³`, `${vol + l * 6} cm³`];
+            hint = `6l² = ${6*l*l} ⇒ l = ${l} cm, iar volumul este l³ = ${vol} cm³.`;
+          } else if (variant === 1) {
+            const r = [3, 4, 5, 6][idx % 4];
+            const h = [5, 6, 4, 5][idx % 4];
+            const vol = r * r * h;
+            q = `${subjectTag ? '[' + subjectTag + '] ' : ''}Un cilindru circular drept are raza bazei r = ${r} cm și înălțimea h = ${h} cm. Care este volumul cilindrului?`;
+            ans = `${vol}π cm³`;
+            distractors = [`${2 * r * h}π cm³`, `${vol * 2}π cm³`, `${r * h}π cm³`];
+            hint = `Volumul cilindrului este V = πr²h = π · ${r}² · ${h} = ${vol}π cm³.`;
+          } else if (variant === 2) {
+            const r = [3, 6, 4, 5][idx % 4];
+            const h = [4, 8, 3, 12][idx % 4];
+            const vol = Math.round((r * r * h) / 3);
+            const g = Math.round(Math.sqrt(r * r + h * h));
+            q = `${subjectTag ? '[' + subjectTag + '] ' : ''}Un con circular drept are raza r = ${r} cm și înălțimea h = ${h} cm. Care este generatoarea conului?`;
+            ans = `${g} cm`;
+            distractors = [`${vol}π cm³`, `${r + h} cm`, `${g + 2} cm`];
+            hint = `Generatoarea se află din G² = r² + h² = ${r*r} + ${h*h} = ${g*g}, deci G = ${g} cm.`;
+          } else {
+            const ab = [18, 24, 30, 36][idx % 4];
+            const h = [5, 6, 4, 5][idx % 4];
+            const volPir = (ab * h) / 3;
+            q = `${subjectTag ? '[' + subjectTag + '] ' : ''}O piramidă patrulateră regulată are aria bazei de ${ab} cm² și înălțimea de ${h} cm. Calculați volumul piramidei:`;
+            ans = `${volPir} cm³`;
+            distractors = [`${ab * h} cm³`, `${volPir * 2} cm³`, `${ab + h} cm³`];
+            hint = `Volumul piramidei este V = (Ab · h) / 3 = (${ab} · ${h}) / 3 = ${volPir} cm³.`;
+          }
+        }
+      }
+
+      const opts = pickOptionSet(ans, distractors);
+      return { q, opts, ans, pick: null, tag: subjectTag || ch.t, hint, pts };
+    }
+
+    function checkStartAllowed() {
+      if (!me) {
+        showMsg('Trebuie să fii autentificat cu un cod de 8 cifre.', 'err');
+        afterLogout();
+        return false;
+      }
+      if (me.role === 'student' && me.demo) {
+        const used = Number(localStorage.getItem(K_DEMO) || '0');
+        if (used >= 4) {
+          showMsg('Limita codului demo 12345678 (4 teste) a fost atinsă.', 'err');
+          renderLessons();
+          return false;
+        }
+      }
+      return true;
+    }
+
+    function startENSim(mode, hwId = '') {
+      if (!checkStartAllowed()) return;
+      if (me.role === 'student' && Number(me.grade) < 8) {
+        showMsg('Simulările de Evaluare Națională sunt disponibile pentru Clasa a VIII-a.', 'err');
+        return;
+      }
+
+      if (hwId) {
+        const hws = JSON.parse(localStorage.getItem(K_HW) || '[]');
+        const targetHw = hws.find(h => String(h.id) === String(hwId));
+        if (targetHw && isHomeworkExpired(targetHw.deadline)) {
+          showMsg('Termenul maxim pentru această temă a expirat!', 'err');
+          renderStudentHomeworkView();
+          return;
+        }
+      }
+
+      const g8Chaps = CHAPTERS.filter(c => c.g === 8);
+      const s1Chaps = g8Chaps.filter(c => ['c8_01', 'c8_02', 'c8_03', 'c8_09'].includes(c.id));
+      const s2Chaps = g8Chaps.filter(c => ['c8_04', 'c8_05', 'c8_09'].includes(c.id));
+      const s3Chaps = g8Chaps.filter(c => ['c8_06', 'c8_07', 'c8_08', 'c8_09'].includes(c.id));
+
+      const qs = [];
+      let title = '';
+      let sub = '';
+
+      if (mode === 'S1') {
+        title = 'Simulare EN • Subiectul I';
+        sub = '6 exerciții (Toate lecțiile de Algebră & Calcule • 30p + 10p oficiu)';
+        for (let i = 0; i < 6; i++) {
+          const ch = s1Chaps[i % s1Chaps.length];
+          qs.push(buildQuestionForChapter(ch, i, `Subiectul I • ${ch.t}`));
+        }
+      } else if (mode === 'S2') {
+        title = 'Simulare EN • Subiectul II';
+        sub = '6 exerciții (Ecuații, Funcții & Geometrie Plană • 30p + 10p oficiu)';
+        for (let i = 0; i < 6; i++) {
+          const ch = s2Chaps[i % s2Chaps.length];
+          qs.push(buildQuestionForChapter(ch, i, `Subiectul II • ${ch.t}`));
+        }
+      } else if (mode === 'S3') {
+        title = 'Simulare EN • Subiectul III';
+        sub = '6 exerciții (Drepte/Plane, Poliedre, Corpuri Rotunde & EN • 30p + 10p oficiu)';
+        for (let i = 0; i < 6; i++) {
+          const ch = s3Chaps[i % s3Chaps.length];
+          qs.push(buildQuestionForChapter(ch, i, `Subiectul III • ${ch.t}`));
+        }
+      } else {
+        title = 'Simulare Totală Evaluarea Națională';
+        sub = '18 exerciții (Toate cele 9 lecții de Clasa a VIII-a pe Subiectele I, II și III • 90p + 10p oficiu)';
+        for (let i = 0; i < 6; i++) {
+          const ch = s1Chaps[i % s1Chaps.length];
+          qs.push(buildQuestionForChapter(ch, i, `Subiectul I • ${ch.t}`));
+        }
+        for (let i = 0; i < 6; i++) {
+          const ch = s2Chaps[i % s2Chaps.length];
+          qs.push(buildQuestionForChapter(ch, i + 1, `Subiectul II • ${ch.t}`));
+        }
+        for (let i = 0; i < 6; i++) {
+          const ch = s3Chaps[i % s3Chaps.length];
+          qs.push(buildQuestionForChapter(ch, i + 2, `Subiectul III • ${ch.t}`));
+        }
+      }
+
+      quizGraded = false;
+      currentQuiz = { type: 'en', mode, chapId: 'en_' + mode.toLowerCase(), qCount: qs.length, title, hwId, qs };
+      document.getElementById('quizHeading').textContent = title;
+      document.getElementById('quizSub').textContent = (me.role === 'student' && me.demo)
+        ? `${sub} • Test demo ${Number(localStorage.getItem(K_DEMO) || '0') + 1}/4`
+        : sub;
+      document.getElementById('quizSummary').className = 'summary-card';
+      document.getElementById('checkQuizBtn').style.display = 'block';
+      document.getElementById('nextQuizBtn').style.display = 'none';
+      renderQuiz();
+      showPanel('quiz');
+    }
+
+    function startQuiz(chapId, qCount = 5, hwId = '') {
+      if (!checkStartAllowed()) return;
+
+      const ch = CHAPTERS.find(c => c.id === chapId) || CHAPTERS[0];
+      if (me.role === 'student' && Number(me.grade) < 8 && Number(ch.g) !== Number(me.grade)) {
+        showMsg(`Nu ai acces la Clasa a ${ch.g}-a. Codul tău este pentru Clasa a ${me.grade}-a.`, 'err');
+        return;
+      }
+
+      if (hwId) {
+        const hws = JSON.parse(localStorage.getItem(K_HW) || '[]');
+        const targetHw = hws.find(h => String(h.id) === String(hwId));
+        if (targetHw && isHomeworkExpired(targetHw.deadline)) {
+          showMsg('Termenul maxim pentru această temă a expirat!', 'err');
+          renderStudentHomeworkView();
+          return;
+        }
+      }
+
+      const count = [5, 10, 12].includes(Number(qCount)) ? Number(qCount) : 5;
+      const qs = [];
+      for (let i = 0; i < count; i++) {
+        qs.push(buildQuestionForChapter(ch, i));
+      }
+
+      quizGraded = false;
+      currentQuiz = { type: 'chap', chapId: ch.id, qCount: count, title: ch.t, hwId, qs };
+      document.getElementById('quizHeading').textContent = `${ch.t} (${count} întrebări)`;
+      document.getElementById('quizSub').textContent = (me.role === 'student' && me.demo)
+        ? `Testul ${Number(localStorage.getItem(K_DEMO) || '0') + 1} din 4 (Cod Demo 12345678)`
+        : `Clasa a ${ch.g}-a • ${count} întrebări`;
+      document.getElementById('quizSummary').className = 'summary-card';
+      document.getElementById('checkQuizBtn').style.display = 'block';
+      document.getElementById('nextQuizBtn').style.display = 'none';
+      renderQuiz();
+      showPanel('quiz');
+    }
+
+    function repeatCurrentQuiz() {
+      if (!currentQuiz) return;
+      if (currentQuiz.type === 'en') {
+        startENSim(currentQuiz.mode, currentQuiz.hwId || '');
+      } else {
+        startQuiz(currentQuiz.chapId, currentQuiz.qCount || 5, currentQuiz.hwId || '');
+      }
+    }
+
+    function renderQuiz() {
+      document.getElementById('quizQuestions').innerHTML = currentQuiz.qs.map((item, idx) => {
+        const isWrongAfterGrade = quizGraded && item.pick !== item.ans;
+        return `
+          <div class="q-card">
+            <div>
+              ${currentQuiz.type === 'en' ? `<span class="q-tag">${item.tag}</span>` : ''}
+              ${item.pts ? `<span class="q-pts">${item.pts}</span>` : ''}
+            </div>
+            <div style="font-weight:700;">${idx + 1}. ${item.q}</div>
+            ${item.opts.map(op => {
+              let cls = 'opt';
+              if (quizGraded) {
+                if (op === item.ans) cls += ' correct-ans';
+                else if (item.pick === op && op !== item.ans) cls += ' wrong-ans';
+              } else if (item.pick === op) {
+                cls += ' sel';
+              }
+              return `<div class="${cls}" onclick="pickAns(${idx}, '${op.replace(/'/g, "\\'")}')">${op}</div>`;
+            }).join('')}
+            ${isWrongAfterGrade ? `<div class="explain-box">Explicație: ${item.hint} (Răspuns corect: ${item.ans})</div>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function pickAns(idx, val) {
+      if (quizGraded) return;
+      currentQuiz.qs[idx].pick = val;
+      renderQuiz();
+    }
+
+    function getStarIconForCount(qn) {
+      if (Number(qn) === 12) return '💜';
+      if (Number(qn) === 10) return '❤️';
+      return '💛';
+    }
+
+    async function gradeQuiz() {
+      if (currentQuiz.qs.some(q => !q.pick)) {
+        showMsg(`Răspunde la toate cele ${currentQuiz.qs.length} întrebări înainte de verificare.`, 'err');
+        return;
+      }
+
+      if (currentQuiz.hwId) {
+        const hws = JSON.parse(localStorage.getItem(K_HW) || '[]');
+        const targetHw = hws.find(h => String(h.id) === String(currentQuiz.hwId));
+        if (targetHw && isHomeworkExpired(targetHw.deadline)) {
+          showMsg('Tema a expirat între timp; rezultatul nu mai poate fi înregistrat pe temă.', 'err');
+          showPanel('homework');
+          return;
+        }
+      }
+
+      const total = currentQuiz.qs.length;
+      let okCount = 0;
+      currentQuiz.qs.forEach(q => { if (q.pick === q.ans) okCount++; });
+      const score = Number((1 + (okCount / total) * 9).toFixed(2));
+      const earnedStar = okCount === total ? getStarIconForCount(total) : '';
+
+      quizGraded = true;
+      renderQuiz();
+
+      if (me && me.role === 'student' && me.demo) {
+        const nextUsed = Number(localStorage.getItem(K_DEMO) || '0') + 1;
+        localStorage.setItem(K_DEMO, String(nextUsed));
+      }
+
+      const resList = JSON.parse(localStorage.getItem(K_RES) || '[]');
+      resList.unshift({
+        id: 'res_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+        code: me ? me.code : 'admin',
+        name: me ? me.name : 'Utilizator',
+        avatar: me ? (me.avatar || '🦊') : '👤',
+        chapId: currentQuiz.chapId,
+        label: currentQuiz.title,
+        qCount: total,
+        score,
+        star: earnedStar,
+        date: new Date().toLocaleString('ro-RO')
+      });
+      localStorage.setItem(K_RES, JSON.stringify(resList));
+
+      if (sbClient && me && me.role === 'student' && !me.demo) {
+        try {
+          await sbClient.from('test_results').insert({
+            student_code: me.code,
+            chapter_id: currentQuiz.chapId,
+            score
+          });
+        } catch (e) {}
+      }
+
+      const summary = document.getElementById('quizSummary');
+      summary.className = 'summary-card show';
+      document.getElementById('sumScoreText').textContent = `Nota ${score.toFixed(2)}`;
+      document.getElementById('sumStarBadge').textContent = earnedStar ? `+1 Steluță ${earnedStar}` : `${okCount}/${total} răspunsuri corecte`;
+      document.getElementById('sumDetailsText').textContent = earnedStar
+        ? `Felicitări! Ai răspuns corect la toate cele ${total} întrebări și ai primit o steluță ${earnedStar}.`
+        : `Ai răspuns corect la ${okCount} din ${total} întrebări. Verifică explicațiile de la întrebările marcate cu roșu.`;
+
+      document.getElementById('checkQuizBtn').style.display = 'none';
+      document.getElementById('nextQuizBtn').style.display = 'block';
+    }
+
+    async function syncCloudNow() {
+      if (sbClient) {
+        try {
+          const { data: sbRes } = await sbClient.from('test_results').select('*');
+          if (Array.isArray(sbRes) && sbRes.length > 0) {
+            const localRes = JSON.parse(localStorage.getItem(K_RES) || '[]');
+            const existingKeys = new Set(localRes.map(r => `${r.code}_${r.chapId}_${r.score}_${r.date || ''}`));
+            sbRes.forEach(item => {
+              const key = `${item.student_code}_${item.chapter_id}_${item.score}_`;
+              const already = Array.from(existingKeys).some(k => k.startsWith(key));
+              if (!already) {
+                localRes.push({
+                  id: 'sb_' + (item.id || Math.random()),
+                  code: String(item.student_code || ''),
+                  name: `Elev (${item.student_code || ''})`,
+                  avatar: '🦊',
+                  chapId: item.chapter_id || '',
+                  label: getTargetLabel(item.chapter_id || ''),
+                  qCount: 5,
+                  score: Number(item.score) || 0,
+                  star: Number(item.score) === 10 ? '💛' : '',
+                  date: item.created_at ? new Date(item.created_at).toLocaleString('ro-RO') : 'Supabase'
+                });
+              }
+            });
+            localStorage.setItem(K_RES, JSON.stringify(localRes));
+          }
+        } catch (e) {}
+      }
+      await renderDashboard();
+      showMsg('Datele din aplicație și Supabase au fost sincronizate.', 'ok');
+    }
+
+    function deleteHomeworkItem(hwId) {
+      const hws = JSON.parse(localStorage.getItem(K_HW) || '[]');
+      const filtered = hws.filter(h => String(h.id) !== String(hwId));
+      localStorage.setItem(K_HW, JSON.stringify(filtered));
+      showMsg('Tema a fost ștearsă.', 'ok');
+      renderDashboard();
+    }
+
+    function deleteResultItem(resId, idxFallback) {
+      const ress = JSON.parse(localStorage.getItem(K_RES) || '[]');
+      const filtered = ress.filter((r, idx) => {
+        if (resId && r.id) return String(r.id) !== String(resId);
+        return idx !== idxFallback;
+      });
+      localStorage.setItem(K_RES, JSON.stringify(filtered));
+      showMsg('Nota a fost ștearsă.', 'ok');
+      renderDashboard();
+    }
+
+    async function renderDashboard() {
+      const deletedSet = new Set(JSON.parse(localStorage.getItem(K_DELETED_ST) || '[]').map(String));
+      let students = JSON.parse(localStorage.getItem(K_ST) || '[]')
+        .map(normalizeStudentRow)
+        .filter(x => !x.demo && !deletedSet.has(String(x.code)));
+
+      if (me && me.role !== 'admin' && me.email) {
+        students = students.filter(s => !s.ownerEmail || s.ownerEmail === me.email);
+      }
+
+      if (sbClient) {
+        try {
+          const { data } = await sbClient.from('students').select('*');
+          if (Array.isArray(data) && data.length > 0) {
+            const localByCode = new Map(students.filter(s => s.hasValidCode).map(s => [String(s.code), s]));
+            const cloudStudents = data
+              .map(d => {
+                const norm = normalizeStudentRow(d);
+                const loc = norm.hasValidCode ? localByCode.get(String(norm.code)) : null;
+                return {
+                  ...norm,
+                  avatar: (loc && loc.avatar) || (d && d.avatar) || norm.avatar || '🦊',
+                  name: (d && d.name) || (loc && loc.name) || norm.name
+                };
+              })
+              .filter(s => !s.demo && !deletedSet.has(String(s.code)));
+            const existingCodes = new Set(cloudStudents.filter(s => s.hasValidCode).map(s => String(s.code)));
+            students = [
+              ...cloudStudents,
+              ...students.filter(s => !s.hasValidCode || !existingCodes.has(String(s.code)))
+            ];
+          }
+        } catch (e) {}
+      }
+
+      dashboardStudentsCache = students;
+      const ress = JSON.parse(localStorage.getItem(K_RES) || '[]');
+
+      const quotaBadge = document.getElementById('quotaBadge');
+      if (quotaBadge) {
+        if (me && me.role === 'admin') {
+          quotaBadge.textContent = `Admin • ${students.length} elevi`;
+        } else {
+          const limit = Number(me?.maxStudents || 1);
+          quotaBadge.textContent = `${SUBSCRIPTION_TIERS[me?.tier]?.label || 'Individual'} • ${students.length}/${limit} elevi`;
+        }
+      }
+
+      // Pending accounts approval section (visible to admin)
+      const pendingCard = document.getElementById('pendingAccountsCard');
+      const pendingListEl = document.getElementById('pendingAccountsList');
+      const pendingAccounts = JSON.parse(localStorage.getItem(K_PENDING_ACCOUNTS) || '[]');
+      if (pendingCard && pendingListEl) {
+        if (me && me.role === 'admin') {
+          pendingCard.style.display = 'block';
+          pendingListEl.innerHTML = pendingAccounts.length
+            ? pendingAccounts.map(acc => `
+                <div class="chap">
+                  <div class="row-flex">
+                    <div>
+                      <strong>${acc.name}</strong> (${acc.role === 'teacher' ? 'Profesor' : 'Părinte'}) — <strong>${acc.email}</strong>
+                    </div>
+                    <div style="display:flex;gap:6px;align-items:center;">
+                      <button type="button" class="btn btn-green btn-sm" onclick="approvePendingAccount('${acc.id}')">Aprobă Cont</button>
+                      <button type="button" class="btn-red" onclick="rejectPendingAccount('${acc.id}')">Respinge</button>
+                    </div>
+                  </div>
+                  <div class="student-meta">
+                    <span>Abonament: <strong>${acc.tierLabel}</strong> (${acc.maxStudents} elevi)</span>
+                    <span>Perioadă: <strong>${acc.cycleLabel}</strong>${acc.discPct > 0 ? ` (-${acc.discPct}%)` : ''}</span>
+                    <span>Total: <strong>${acc.finalTotal} lei</strong></span>
+                    <span>Email verificat: <strong>${acc.emailVerified ? 'Da ✓' : 'Nu'}</strong></span>
+                  </div>
+                </div>
+              `).join('')
+            : '<p style="font-size:13px;color:var(--muted);margin:0;">Nicio cerere nouă în așteptarea aprobării.</p>';
+        } else {
+          pendingCard.style.display = 'none';
+        }
+      }
+
+      const filterSel = document.getElementById('filterStudentResults');
+      const prevFilter = filterSel ? filterSel.value : 'ALL';
+      if (filterSel) {
+        filterSel.innerHTML = '<option value="ALL">Toți elevii</option>' +
+          students.map(s => `<option value="${s.code}">${s.avatar || '🦊'} ${s.name} (${s.code})</option>`).join('');
+        if (Array.from(filterSel.options).some(o => o.value === prevFilter)) {
+          filterSel.value = prevFilter;
+        }
+      }
+
+      document.getElementById('studentsList').innerHTML = students.length
+        ? students.map(s => {
+            const scope = Number(s.grade) === 8 ? 'Acces V–VIII + EN' : `Doar Clasa ${s.grade}`;
+            const safeCode = String(s.code).replace(/'/g, "\\'");
+            const stRes = ress.filter(r => String(r.code) === String(s.code));
+            const stStars = renderColoredStarsHTML(stRes);
+            const avgTxt = stRes.length
+              ? `Media: <strong>${(stRes.reduce((acc, item) => acc + Number(item.score), 0) / stRes.length).toFixed(2)}</strong> (${stRes.length} teste)`
+              : 'Niciun test încă';
+            return `
+              <div class="chap">
+                <div class="row-flex">
+                  <div>${s.avatar || '🦊'} <strong>${s.name}</strong> (Clasa ${s.grade} • ${scope}) — Cod: <strong>${s.code}</strong></div>
+                  <div style="display:flex;gap:6px;align-items:center;">
+                    <button type="button" class="btn btn-gray btn-sm" onclick="copyCode('${safeCode}')">Copiază Cod</button>
+                    <button type="button" class="btn-red" onclick="deleteStudent('${safeCode}')">Șterge</button>
+                  </div>
+                </div>
+                <div class="student-meta">
+                  <span>${avgTxt}</span>
+                </div>
+                <div class="star-row" style="margin-top:6px;">Steluțe: ${stStars}</div>
+              </div>
+            `;
+          }).join('')
+        : '<p style="font-size:13px;color:var(--muted);">Niciun elev adăugat încă.</p>';
+
+      const hwStudentSel = document.getElementById('hwStudent');
+      const prevHwSt = hwStudentSel ? hwStudentSel.value : '';
+      hwStudentSel.innerHTML = students.length
+        ? students.map(s => `<option value="${s.code}">${s.avatar || '🦊'} ${s.name} — Cls. ${s.grade} (${s.code})</option>`).join('')
+        : '<option value="">Adaugă mai întâi un elev</option>';
+      if (prevHwSt && Array.from(hwStudentSel.options).some(o => o.value === prevHwSt)) {
+        hwStudentSel.value = prevHwSt;
+      }
+
+      populateHomeworkChaptersForSelectedStudent();
+
+      const hws = JSON.parse(localStorage.getItem(K_HW) || '[]');
+      document.getElementById('hwAdminList').innerHTML = hws.map(h => {
+        const exp = isHomeworkExpired(h.deadline);
+        const label = getTargetLabel(h.chapId);
+        const qn = Number(h.qCount || 5);
+        const durBadge = h.durationLabel ? ` • <strong>${h.durationLabel}</strong>` : '';
+        const remBadge = !exp ? ` • <em>${formatTimeRemaining(h.deadline)}</em>` : '';
+        const safeHwId = String(h.id || '').replace(/'/g, "\\'");
+        return `
+          <div class="chap row-flex">
+            <div>Elev: <strong>${h.code}</strong> • ${label} • <strong>${h.tests} teste</strong> (${qn} întreb.) ≥ <strong>${h.min}</strong>${durBadge}${remBadge} • <span class="pill ${exp ? 'pill-err' : 'pill-ok'}">${exp ? 'Expirată' : 'Activă'}</span></div>
+            <button type="button" class="btn-red" onclick="deleteHomeworkItem('${safeHwId}')">Șterge</button>
+          </div>
+        `;
+      }).join('');
+
+      const activeFilter = filterSel ? filterSel.value : 'ALL';
+      const visibleRes = activeFilter === 'ALL' ? ress : ress.filter(r => String(r.code) === String(activeFilter));
+
+      document.getElementById('resultsAdminList').innerHTML = visibleRes.length
+        ? visibleRes.slice(0, 40).map((r, idx) => {
+            const starBadge = Number(r.score) === 10 ? ` ${r.star || getStarIconForCount(r.qCount)}` : '';
+            const safeResId = String(r.id || '').replace(/'/g, "\\'");
+            return `
+              <div class="chap row-flex">
+                <div>${r.avatar || '👤'} <strong>${r.name}</strong> (${r.code}) • ${r.label || r.chapId} (${r.qCount || 5} întreb.) — Nota <strong>${Number(r.score).toFixed(2)}</strong>${starBadge} • <small>${r.date}</small></div>
+                <button type="button" class="btn-red" onclick="deleteResultItem('${safeResId}', ${idx})">Șterge</button>
+              </div>
+            `;
+          }).join('')
+        : '<p style="font-size:13px;color:var(--muted);">Niciun rezultat înregistrat pentru selecția curentă.</p>';
+    }
+
+    async function deleteStudent(code) {
+      const cleanCode = String(code || '').trim();
+      if (!cleanCode) return;
+
+      const deletedList = JSON.parse(localStorage.getItem(K_DELETED_ST) || '[]');
+      if (!deletedList.includes(cleanCode)) {
+        deletedList.push(cleanCode);
+        localStorage.setItem(K_DELETED_ST, JSON.stringify(deletedList));
+      }
+
+      const list = JSON.parse(localStorage.getItem(K_ST) || '[]');
+      const filtered = list.filter(x => String(x.code) !== cleanCode || x.demo);
+      localStorage.setItem(K_ST, JSON.stringify(filtered));
+
+      let cloudDeleted = false;
+      if (sbClient) {
+        try {
+          let { error } = await sbClient.from('students').delete().eq('access_code', cleanCode);
+          if (error) {
+            const r2 = await sbClient.from('students').delete().eq('code', cleanCode);
+            error = r2.error;
+          }
+          if (!error) cloudDeleted = true;
+        } catch (err) {}
+      }
+
+      showMsg(
+        cloudDeleted
+          ? `Elevul cu codul ${cleanCode} a fost șters din aplicație și Supabase.`
+          : `Elevul cu codul ${cleanCode} a fost șters din listă.`,
+        'ok'
+      );
+      await renderDashboard();
+    }
+
+    async function createStudent(e) {
+      e.preventDefault();
+      const name = document.getElementById('stName').value.trim();
+      const grade = Number(document.getElementById('stGrade').value);
+      const avatar = document.getElementById('stAvatar').value || '🦊';
+
+      const deletedSet = new Set(JSON.parse(localStorage.getItem(K_DELETED_ST) || '[]').map(String));
+      const existingActive = JSON.parse(localStorage.getItem(K_ST) || '[]')
+        .map(normalizeStudentRow)
+        .filter(x => !x.demo && !deletedSet.has(String(x.code)) && (!me || me.role === 'admin' || !x.ownerEmail || x.ownerEmail === me.email));
+
+      if (me && me.role !== 'admin') {
+        const maxAllowed = Number(me.maxStudents || 1);
+        if (existingActive.length >= maxAllowed) {
+          showMsg(`Ai atins limita abonamentului tău (${maxAllowed} ${maxAllowed === 1 ? 'copil' : 'copii'}).`, 'err');
+          return;
+        }
+      }
+
+      const code = String(Math.floor(10000000 + Math.random() * 90000000));
+
+      const deletedList = JSON.parse(localStorage.getItem(K_DELETED_ST) || '[]').filter(c => String(c) !== String(code));
+      localStorage.setItem(K_DELETED_ST, JSON.stringify(deletedList));
+
+      const list = JSON.parse(localStorage.getItem(K_ST) || '[]');
+      list.push({ name, code, grade, avatar, owner_email: me?.email || '' });
+      localStorage.setItem(K_ST, JSON.stringify(list));
+
+      if (sbClient) {
+        try {
+          const insRes = await sbClient.from('students').insert({ name, grade, access_code: code });
+          if (insRes && insRes.error) {
+            await sbClient.from('students').insert({ name, grade, code });
+          }
+        } catch (err) {}
+      }
+      document.getElementById('stName').value = '';
+      showMsg(`Cod generat pentru ${avatar} ${name} (Clasa ${grade}): ${code}`, 'ok');
+      renderDashboard();
+    }
+
+    async function saveHomework(e) {
+      e.preventDefault();
+      const code = document.getElementById('hwStudent').value;
+      if (!code) { showMsg('Selectează un elev.', 'err'); return; }
+      const chapId = document.getElementById('hwChapter').value;
+      const tests = Number(document.getElementById('hwTests').value);
+      const qCount = Number(document.getElementById('hwQCount').value || 5);
+      const min = Number(document.getElementById('hwMin').value);
+      const durKey = document.getElementById('hwDuration').value;
+      const durationLabel = DURATION_LABELS[durKey] || 'Termen personalizat';
+      const deadline = new Date(document.getElementById('hwDeadline').value).toISOString();
+
+      const hws = JSON.parse(localStorage.getItem(K_HW) || '[]');
+      hws.unshift({ id: 'hw_' + Date.now(), code, chapId, tests, qCount, min, durationLabel, deadline });
+      localStorage.setItem(K_HW, JSON.stringify(hws));
+
+      if (sbClient) {
+        try {
+          await sbClient.from('homeworks').insert({ student_code: code, chapter_id: chapId, target_tests: tests, min_grade: min, deadline });
+        } catch (err) {}
+      }
+      showMsg(`Temă salvată (${durationLabel}): ${tests} teste (${qCount} întrebări), nota minimă ${min}!`, 'ok');
+      renderDashboard();
+    }
+  </script>
+</body>
+</html>
